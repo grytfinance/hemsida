@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6wKlbmJhQVGC1fHHVAdxIDrKz25/l2PuxEjQIsALKYY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mp18yId8e/V3N0ND6PoOfeIHOrmsCTf7Uameff1H/fg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -350,7 +350,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.15 beta';
+const VERSION = '0.1.17 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -1951,7 +1951,6 @@ const LOAN_KINDS = {bolan:'Bolån', bil:'Billån', csn:'CSN', privat:'Privatlån
 // Från inkomståret 2026 ger lån utan säkerhet inget ränteavdrag. CSN ger inget avdrag.
 const LOAN_DED = {bolan:true, bil:true, csn:false, privat:false, kredit:false, ovrigt:false};
 const ASSET_KINDS = {bostad:'Bostad', bil:'Bil', fonder:'Fonder och aktier', pension:'Pension', ovrigt:'Övrigt'};
-const PAID_NOTE = `<p class="muted small" style="margin:0 0 12px">Ingår i betalversionen när Gryt är klar. Under betan kan alla testa.</p>`;
 const p2 = n => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`; };
 const ymFromIdx = i => `${Math.floor(i/12)}-${p2(i % 12 + 1)}`;
@@ -2091,7 +2090,7 @@ const bestExtra = sum => { const open = sum.rows.filter(x => !x.sim.never && x.s
 function viewLoans(){
   const sum = loanSummary(), loans = S.loans || [], f = ui.loanForm;
   const extra = ui.loanExtra === undefined ? 500 : Math.max(0, +ui.loanExtra || 0);
-  let h = `<section class="card"><h2>Lån</h2>${PAID_NOTE}
+  let h = `<section class="card"><h2>Lån</h2>
     <p class="muted small" style="margin:0">Fyll i dina lån så ser du vad räntan kostar efter ränteavdrag, när lånen är betalda och vad extra amortering sparar.
     Skulden räknas ner automatiskt varje månad. Uppdatera den när du får årsbeskedet från banken. Allt sparas krypterat här på ${DEVICE}.</p></section>`;
   if (loans.length) {
@@ -2307,7 +2306,7 @@ function viewWorth(){
   const first = starts[0] && starts[0] < now ? starts[0] : null;
   const ms = []; if (first) for (let i = Math.max(ymIndex(first), ymIndex(now) - 59); i <= ymIndex(now); i++) ms.push(ymFromIdx(i));
   const series = ms.map(worthAt), y12 = ms.length > 12 ? series[series.length - 13] : series[0];
-  let h = `<section class="card"><h2>Nettoförmögenhet</h2>${PAID_NOTE}
+  let h = `<section class="card"><h2>Nettoförmögenhet</h2>
     <p class="muted small" style="margin:0">Det du äger minus det du är skyldig. Saldon på kontona läses ur bankfilen, bostad och annat fyller du i själv, och skulderna kommer från Lån.
     Gryt kopplar aldrig upp sig mot banken, och beloppen sparas bara krypterat här på ${DEVICE}.</p></section>
     <div class="kpis">
