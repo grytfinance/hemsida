@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XNRMvfACksHmRAlAOOBk4stG/5dWoq6sXgUxZBY8cZk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jo4zG0TrpXxRlneuV8LO7U4HRpbN/3VA6wZ0cyaYJkQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -204,6 +204,7 @@ html.ios input,html.ios select,html.ios textarea{font-size:16px !important}   /*
 .lockcard .pwform{margin:16px auto;text-align:left}
 .lock1 .lockcard{margin-top:0} .lock1 .lockcard .vault,.lock1 .lockcard .appsub{display:none}
 .lock2 .lockcard{padding-top:10px} .lock2 .lockcard > p.muted{display:none} .lock2 .lockcard h2{margin-bottom:4px} .lock2 .lockcard .pwform{margin-top:6px}
+.lock3 .lockcard{padding-top:4px;padding-bottom:6px} .lock3 .lockcard h2{font-size:1em;margin:0} .lock3 .lockcard .pwform{margin:2px auto 0} .lock3 .lockcard .caps{min-height:0} .lock3 main{padding-top:4px}
 .vault{width:64px;height:64px;margin:0 auto 6px;display:block}
 .pwwrap{position:relative;display:block}
 .pwwrap input{width:100%;padding-right:62px}
@@ -352,7 +353,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.23 beta';
+const VERSION = '0.1.24 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -3255,10 +3256,11 @@ window.addEventListener('resize', navFade);
    stämmer när iPhone-skalet förstorar sidan med zoom. */
 let lockIO = null;
 function fitLock(reset){
-  const r = document.documentElement, steps = ['lock1', 'lock2'];
+  const r = document.documentElement, steps = ['lock1', 'lock2', 'lock3'];
   if (reset) r.classList.remove(...steps);
   if (lockIO) { lockIO.disconnect(); lockIO = null; }
-  const f = $('#unlockPw') || $('#unlockCode'); if (!f || !window.IntersectionObserver) return;
+  // Knappen ligger underst: ryms den, ryms också fältet. (Före 0.1.24 mättes bara fältet, och vid 200 % text hamnade knappen under kanten.)
+  const f = $('#unlockBtn') || $('#unlockPw') || $('#unlockCode'); if (!f || !window.IntersectionObserver) return;
   lockIO = new IntersectionObserver(es => {
     const io = lockIO; if (!io) return; io.disconnect(); lockIO = null;
     if (es[es.length - 1].intersectionRatio >= 0.99) return;
