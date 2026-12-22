@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fShhw2PXiWdeDI7yoSZe6FEt615G2xg+or94TqSJZIM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6wKlbmJhQVGC1fHHVAdxIDrKz25/l2PuxEjQIsALKYY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -200,6 +200,8 @@ html.ios input,html.ios select,html.ios textarea{font-size:16px !important}   /*
 .code{font:600 22px/1.3 var(--f-mono);letter-spacing:2px;background:var(--surface2);border:1px dashed var(--accent);border-radius:10px;padding:14px;text-align:center;user-select:all}
 .lockcard{max-width:460px;margin-top:8vh;text-align:center}
 .lockcard .pwform{margin:16px auto;text-align:left}
+.lock1 .lockcard{margin-top:0} .lock1 .lockcard .vault,.lock1 .lockcard .appsub{display:none}
+.lock2 .lockcard{padding-top:10px} .lock2 .lockcard > p.muted{display:none} .lock2 .lockcard h2{margin-bottom:4px} .lock2 .lockcard .pwform{margin-top:6px}
 .vault{width:64px;height:64px;margin:0 auto 6px;display:block}
 .pwwrap{position:relative;display:block}
 .pwwrap input{width:100%;padding-right:62px}
@@ -348,7 +350,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.14 beta';
+const VERSION = '0.1.15 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -2821,6 +2823,7 @@ function render(){
   if (OPEN_VIEWS.includes(view) || view === 'recovery') {} else ui.flash = '';
   $('#tip').style.display = 'none';
   nameControls($('#app'));
+  fitLock(view !== 'locked');
   document.title = (VIEW_TITLES[view] ? VIEW_TITLES[view] + ' – ' : '') + 'Gryt Finance, budgetapp';
 }
 const VIEW_TITLES = {welcome:'Välkommen', setpw:'Välj lösenord', recovery:'Återställningskod', locked:'Låst', nocrypto:'Webbläsaren stöds inte',
@@ -3124,6 +3127,25 @@ function navShow(){
 }
 document.querySelector('nav').addEventListener('scroll', navFade, {passive:true});
 window.addEventListener('resize', navFade);
+/* Låsskärmen vid mycket stor text: fältet för lösenordet ska synas utan att man rullar. Ryms det inte tas låsbilden
+   och underrubriken bort, och sedan förklaringen ovanför fältet. En IntersectionObserver avgör det, så att det också
+   stämmer när iPhone-skalet förstorar sidan med zoom. */
+let lockIO = null;
+function fitLock(reset){
+  const r = document.documentElement, steps = ['lock1', 'lock2'];
+  if (reset) r.classList.remove(...steps);
+  if (lockIO) { lockIO.disconnect(); lockIO = null; }
+  const f = $('#unlockPw') || $('#unlockCode'); if (!f || !window.IntersectionObserver) return;
+  lockIO = new IntersectionObserver(es => {
+    const io = lockIO; if (!io) return; io.disconnect(); lockIO = null;
+    if (es[es.length - 1].intersectionRatio >= 0.99) return;
+    const next = steps.find(c => !r.classList.contains(c)); if (!next) return;
+    r.classList.add(next); fitLock(false);
+  }, {threshold: [0, 0.99]});
+  lockIO.observe(f);
+}
+let lockW = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth === lockW) return; lockW = window.innerWidth; fitLock(true); });
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
 // Loggan tar dig till startsidan (Översikten). När Gryt är låst gör den ingenting.
 // Sidhuvudet på telefon: göm det minst viktiga, ett steg i taget, tills raden får plats. Mäter om innehållet sticker ut,
