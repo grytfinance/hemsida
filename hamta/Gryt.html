@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TWfGgTr5GiI3OLzLEGu8JsXEWdv+EUvS9LreoOdjKbc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uoF36/qpHqUA+d1jZGcSQjYHyos9KgYfmq0hjSZxXqY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -352,7 +352,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.21 beta';
+const VERSION = '0.1.22 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -2161,19 +2161,19 @@ function viewLoans(){
 // Telefonapparna får inte låsas upp med kod (butikernas regler), så där gäller ingen licens.
 const LIC_PUB = 'BEcdgxtcGx6aA4aX/6v3GQHF5musa8EsGirodWd6pfXGnRNjIUQpDYbAhdaAYuHoL+/FVn4r2ESNZbk1uwWZLgc=';
 let licOk = false, licFor;
+// En kod är "GRYT-" och 92 tecken base64url: typ (1 byte), löpnummer (4) och signatur (64). Stora och små bokstäver skiljs åt.
+const licTidy = code => String(code || '').replace(/\s+/g, '').replace(/^gryt-/i, 'GRYT-');
 function licBytes(code){
-  const s = String(code || '').toUpperCase().replace(/^\s*GRYT[-\s]*/, '').replace(/[^A-Z2-7]/g, '');
-  if (s.length !== 114) return null;
-  const out = new Uint8Array(71); let bits = 0, val = 0, n = 0;
-  for (const ch of s) { val = (val << 5) | 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(ch); bits += 5; if (bits >= 8) { bits -= 8; if (n < 71) out[n++] = (val >> bits) & 255; val &= (1 << bits) - 1; } }
-  return n === 71 ? out : null;
+  const m = /^GRYT-([A-Za-z0-9_-]{92})$/.exec(licTidy(code));
+  if (!m) return null;
+  try { const b = unb64(m[1].replace(/-/g, '+').replace(/_/g, '/')); return b.length === 69 ? b : null; } catch(e) { return null; }
 }
 async function licCheck(code){
   if (ON_PHONE) return false;
   const b = licBytes(code); if (!b || b[0] !== 1) return false;
   try {
     const key = await crypto.subtle.importKey('raw', unb64(LIC_PUB), {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
-    return await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, key, b.subarray(7), b.subarray(0, 7));
+    return await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, key, b.subarray(5), b.subarray(0, 5));
   } catch(e) { return false; }
 }
 // Anropas vid varje omritning: kontrollerar koden en gång per kod och ritar om när svaret kommer.
@@ -3038,7 +3038,7 @@ function restoreBackup(s){
     s.loans = (Array.isArray(s.loans) ? s.loans : []).slice(0, 50).map(cleanLoan).filter(Boolean);
     s.assets = (Array.isArray(s.assets) ? s.assets : []).slice(0, 100).map(cleanAsset).filter(Boolean);
     s.plans = (Array.isArray(s.plans) ? s.plans : []).slice(0, 50).map(cleanPlan).filter(Boolean);
-    s.licence = typeof s.licence === 'string' && /^[A-Z0-9-]{100,160}$/.test(s.licence) ? s.licence : undefined;
+    s.licence = typeof s.licence === 'string' && /^GRYT-[A-Za-z0-9_-]{92}$/.test(s.licence) ? s.licence : undefined;
     s.balances = cleanBalances(s.balances);
     s.balExclude = Object.fromEntries(Object.keys(s.balExclude && typeof s.balExclude === 'object' ? s.balExclude : {}).slice(0, 50).map(k => [String(k).slice(0, 60), true]));
     s.borrowers = s.borrowers === 2 ? 2 : 1;
@@ -3300,7 +3300,7 @@ app.addEventListener('click', async e => {
     case 'planline': { const dr = ui.planDraft; if (!dr || dr.lines.length >= 30) return; dr.lines.push({text:'', amount:'', work:false}); render(); return $(`[data-pl="${dr.lines.length - 1}"][data-plf="text"]`)?.focus(); }
     case 'planlinedel': { const dr = ui.planDraft; if (!dr) return; dr.lines.splice(+el.dataset.i, 1); render(); return $('[data-act="planline"]')?.focus(); }
     case 'licsave': {
-      const c = ($('#licCode').value || '').toUpperCase().replace(/\s+/g, '');
+      const c = licTidy($('#licCode').value);
       if (!(await licCheck(c))) { $('#licErr').textContent = 'Koden stämmer inte. Kontrollera att hela koden kom med.'; return; }
       S.licence = c; licFor = c; licOk = true; ui.flash = 'Betalversionen är aktiverad.'; save(); return go('settings');
     }
