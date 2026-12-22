@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1s9vW2bdcTBj27K7OtpGo0xY4cMt7CsgievB+j2kuk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TWfGgTr5GiI3OLzLEGu8JsXEWdv+EUvS9LreoOdjKbc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -352,7 +352,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.20 beta';
+const VERSION = '0.1.21 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -2137,7 +2137,8 @@ function viewLoans(){
       <label>Skuld i kronor<input id="lfBal" inputmode="decimal" value="${esc(d.balance)}" placeholder="t.ex. 2 450 000"></label>
       <label>Skulden gällde datum<input type="date" id="lfAsOf" value="${esc(d.asOf)}"></label>
       <label>Ränta i procent<input id="lfRate" inputmode="decimal" value="${esc(d.rate)}" placeholder="t.ex. 3,45"></label>
-      <label>Bunden till (tomt = rörlig)<input type="month" id="lfFixed" value="${esc(d.fixedTo)}"></label>
+      <label>Räntebindning<select id="lfBound"><option value="0">Rörlig ränta</option><option value="1" ${d.fixedTo ? 'selected' : ''}>Bunden ränta</option></select></label>
+      <label id="lfFixedL" style="grid-column:1/-1${d.fixedTo ? '' : ';display:none'}">Bunden till och med<input type="month" id="lfFixed" value="${esc(d.fixedTo)}" placeholder="ÅÅÅÅ-MM" style="max-width:250px"></label>
       <label>Sätt att betala<select id="lfPlan"><option value="rak" ${d.plan === 'rak' ? 'selected' : ''}>Fast amortering + ränta</option><option value="ann" ${d.plan === 'ann' ? 'selected' : ''}>Samma belopp varje månad (annuitet)</option></select></label>
       <label id="lfPayL">${d.plan === 'ann' ? 'Betalar per månad, totalt' : 'Amortering per månad'}<input id="lfPay" inputmode="decimal" value="${esc(d.pay)}" placeholder="kronor"></label>
       <label style="grid-column:1/-1">Känn igen i bankfilen (valfritt)<input id="lfMatch" list="loanCands" maxlength="40" value="${esc(d.match)}" placeholder="t.ex. BOLÅN eller CSN">
@@ -3326,11 +3327,12 @@ app.addEventListener('click', async e => {
     case 'loansave': {
       const num = id => { const v = ($('#' + id).value || '').replace(/[\s ]/g, '').replace(',', '.'); return v === '' ? NaN : +v; };
       const bal = num('lfBal'), rate = num('lfRate'), pay = num('lfPay');
-      const err = !(bal >= 0) ? 'Skriv skulden i kronor.' : !(rate >= 0 && rate <= 40) ? 'Skriv räntan i procent, till exempel 3,45.' : !(pay >= 0) ? 'Skriv vad du betalar per månad.' : '';
+      const err = !(bal >= 0) ? 'Skriv skulden i kronor.' : !(rate >= 0 && rate <= 40) ? 'Skriv räntan i procent, till exempel 3,45.' : !(pay >= 0) ? 'Skriv vad du betalar per månad.'
+        : $('#lfBound').value === '1' && !/^\d{4}-(0[1-9]|1[0-2])$/.test($('#lfFixed').value) ? 'Välj månaden då bindningstiden går ut, som ÅÅÅÅ-MM, eller välj rörlig ränta.' : '';
       if (err) { $('#lfErr').textContent = err; return; }
       const old = S.loans.find(x => x.id === ui.loanForm);
       const l = cleanLoan({id: old ? old.id : undefined, name: $('#lfName').value, kind: $('#lfKind').value, balance: bal, rate, plan: $('#lfPlan').value, pay,
-        asOf: $('#lfAsOf').value, fixedTo: $('#lfFixed').value, ded: $('#lfDed').checked, match: $('#lfMatch').value});
+        asOf: $('#lfAsOf').value, fixedTo: $('#lfBound').value === '1' ? $('#lfFixed').value : '', ded: $('#lfDed').checked, match: $('#lfMatch').value});
       if (old) S.loans[S.loans.indexOf(old)] = l; else if (S.loans.length < 50) S.loans.push(l);
       ui.loanForm = null; ui.flash = old ? 'Lånet är uppdaterat.' : 'Lånet är tillagt.'; save(); return go('loans');
     }
@@ -3486,6 +3488,7 @@ app.addEventListener('change', async e => {
   if (t.id === 'file') { await handleFiles([...t.files]); return; }
   if (t.id === 'rcSaved') { $('#rcDone').disabled = !t.checked; return; }
   if (t.id === 'autoLock') { S.autoLock = +t.value; save(); return; }
+  if (t.id === 'lfBound') { $('#lfFixedL').style.display = t.value === '1' ? '' : 'none'; if (t.value !== '1') $('#lfFixed').value = ''; return; }
   if (t.id === 'vcf') {   // kontaktfil: läses här, bara matchande namn sparas, själva filen sparas aldrig
     const f = t.files[0]; t.value = ''; if (!f) return;
     if (f.size > 20e6) return alert('Kontaktfilen är för stor.');
