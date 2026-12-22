@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VtRvG3l7hyIywmsfmalsmx3uIRjVmtuhBcFZS+hakAs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I2wgwqs5ISxjKsiA9iuxrN2nXQrL+o3elhzJJn8yFgQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -221,6 +221,11 @@ table.txlist:has(tr.dayrow) .txdate, table.txlist:has(tr.dayrow) th:first-child{
 @media (max-width:820px){ table.txlist td:nth-child(3), table.txlist th:nth-child(3){display:none} }
 .loanform{max-width:520px;grid-template-columns:1fr 1fr}
 .loanform input,.loanform select{min-width:0;width:100%}
+.plan{padding:12px 0;border-top:1px solid var(--border)} .plan:first-of-type{border-top:0;padding-top:0}
+.ptrack{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden;margin:8px 0} .ptrack div{height:100%;background:var(--accent);border-radius:5px} .ptrack.done div{background:var(--good)}
+.pline{display:grid;grid-template-columns:1fr 9em auto auto;gap:6px 12px;align-items:center;padding:4px 0} .pline input:not([type=checkbox]){min-width:0;width:100%} .pline .tap{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.loanform input[type=checkbox]{width:auto;flex:none}
+@media (max-width:600px){.pline{grid-template-columns:1fr auto auto;padding:8px 0;border-top:1px solid var(--border)} .pline input[data-plf=text]{grid-column:1/-1} .pline button.link{min-height:44px}}
 @media (max-width:600px){.trust{grid-template-columns:1fr}.loanform{grid-template-columns:1fr}}
 /* Smal skärm: menyn tonar ut åt det håll där det finns mer att bläddra till. */
 @media (max-width:820px){
@@ -304,6 +309,7 @@ tr.hl-warn td{background:color-mix(in srgb, var(--warn) 8%, transparent)}
     <button data-view="year"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>År</button>
     <button data-view="tx"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Transaktioner</button>
     <button data-view="budget"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
+    <button data-view="plans"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>Sparmål</button>
     <button data-view="subs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Abonnemang</button>
     <button data-view="loans"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Lån</button>
     <button data-view="worth"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Förmögenhet</button>
@@ -342,7 +348,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.11 beta';
+const VERSION = '0.1.13 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -352,7 +358,7 @@ const BANK_GUIDES = {
   seb: {name:'SEB'}, handelsbanken: {name:'Handelsbanken'}, nordea: {name:'Nordea'},
   lf: {name:'Länsförsäkringar'}, ica: {name:'ICA Banken'}, other: {name:'Annan bank'},
 };
-const GENERIC_STEPS = ['Logga in i internetbanken på datorn.', 'Öppna kontot och listan med transaktioner.', 'Leta efter "Exportera" eller "Ladda ner". Välj CSV om det finns, annars Excel (.xlsx).', 'Dra in filen här.'];
+const GENERIC_STEPS = ['Logga in i internetbanken på datorn.', 'Öppna kontot och listan med transaktioner.', 'Leta efter "Exportera" eller "Ladda ner". Välj CSV om det finns, annars Excel.', 'Dra in filen här.'];
 const FALLBACK_EXP = 'Övrigt', FALLBACK_INC = 'Övriga inkomster';
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const MONL = ['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
@@ -534,7 +540,7 @@ const RULES_V1 = [
 ].map(([match,cat]) => ({match, cat}));
 
 /* ---------- lagring ---------- */
-function fresh(){ return {v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}; }
+function fresh(){ return {v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], plans:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}; }
 function ensure(s){
   if (!Array.isArray(s.categories)) s.categories = structuredClone(DEFAULT_CATS);
   if (!Array.isArray(s.rules)) s.rules = [];
@@ -558,6 +564,7 @@ function ensure(s){
   if (!Array.isArray(s.errors)) s.errors = [];
   if (!Array.isArray(s.loans)) s.loans = [];
   if (!Array.isArray(s.assets)) s.assets = [];
+  if (!Array.isArray(s.plans)) s.plans = [];
   if (!s.balances || typeof s.balances !== 'object' || Array.isArray(s.balances)) s.balances = {};
   // Uppslag med text från bankfilen som nyckel (t.ex. "constructor" eller "__proto__") får aldrig träffa
   // JavaScripts inbyggda egenskaper. Därför används objekt utan prototyp.
@@ -1103,7 +1110,7 @@ function readFileText(text){
     if (!best || width > best.width) best = {rows, width};
   }
   // Okänt format. Har första raden ett datum är den en transaktion, och då saknar filen rubrikrad.
-  const d0 = (best.rows[0] || []).findIndex(c => parseDate(c));
+  const d0 = (best.rows[0] || []).findIndex(c => anyDate(c));
   return {rows: best.rows, map: {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]}};
 }
 /* Kolumnrubriker till den anonyma loggen för feedbackrapporten.
@@ -1112,7 +1119,7 @@ function readFileText(text){
 function logHeaders(it){
   const row = it.map.header >= 0 ? (it.rows[it.map.header] || []) : [];
   const cols = (it.rows[Math.max(0, it.map.header)] || []).length;
-  if (!row.length || row.some(c => parseDate(c) || !Number.isNaN(parseAmount(c)))) return {headers: [], cols, noHeader: true};
+  if (!row.length || row.some(c => anyDate(c) || !Number.isNaN(parseAmount(c)))) return {headers: [], cols, noHeader: true};
   const mask = h => String(h ?? '').slice(0,30).replace(/\d/g,'#');
   if (!it.manual) return {headers: row.slice(0,15).map(mask), cols};
   return {headers: [['datum', it.map.date], ['belopp', it.map.amount], ['text', it.map.texts[0] ?? -1]].filter(x => x[1] >= 0).map(x => x[0] + ': ' + mask(row[x[1]])), cols};
@@ -1127,18 +1134,29 @@ function parseAmount(s){
   const n = Number(t);
   return Number.isFinite(n) ? Math.round(n*100)/100 : NaN;
 }
-function parseDate(s){
+const DMY = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/;
+// mdy = filen skriver månaden först (11/25/2026). Det avgörs för hela filen i monthFirst(), aldrig rad för rad.
+function parseDate(s, mdy){
   s = String(s||'').trim();
   const ok = (y,m,d) => (+m>=1 && +m<=12 && +d>=1 && +d<=31) ? `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}` : null;
   let m = s.match(/^(\d{4})[-\/.]?(\d{1,2})[-\/.]?(\d{1,2})\b/); if (m) return ok(m[1],m[2],m[3]);
-  m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/); if (m) return ok(m[3],m[2],m[1]);
+  m = s.match(DMY); if (m) return mdy ? ok(m[3],m[1],m[2]) : ok(m[3],m[2],m[1]);
   return null;
+}
+const anyDate = s => parseDate(s) || parseDate(s, true);
+/* Månaden först? Ja, om någon rad bara går att läsa så (25 kan inte vara en månad) och ingen rad säger emot.
+   En fil där alla dagar är 12 eller lägre går inte att avgöra och läses som dag/månad, det vanliga i Sverige. */
+function monthFirst(rows, col){
+  let us = 0, eu = 0;
+  for (const r of rows) { const m = String(r[col] ?? '').trim().match(DMY); if (m) { if (+m[2] > 12) us++; if (+m[1] > 12) eu++; } }
+  return us > 0 && eu === 0;
 }
 function buildTx(item){
   const {rows, map} = item, out = []; let bad = 0;
   if (map.date < 0 || map.amount < 0) return {out, bad:0};
-  for (const r of rows.slice(map.header+1)) {
-    const date = parseDate(r[map.date]); let amount = parseAmount(r[map.amount]);
+  const body = rows.slice(map.header+1), mdy = monthFirst(body, map.date);
+  for (const r of body) {
+    const date = parseDate(r[map.date], mdy); let amount = parseAmount(r[map.amount]);
     if (map.amountOut >= 0) {   // insättning i en kolumn och uttag i en annan: uttaget räknas alltid som minus
       const ut = parseAmount(r[map.amountOut]);
       amount = Number.isNaN(amount) && Number.isNaN(ut) ? NaN : (Number.isNaN(amount) ? 0 : Math.abs(amount)) - (Number.isNaN(ut) ? 0 : Math.abs(ut));
@@ -1151,7 +1169,7 @@ function buildTx(item){
     const bal = map.bal >= 0 ? parseAmount(r[map.bal]) : NaN;
     out.push({date, amount, text, ...(note ? {note} : {}), ...(Number.isNaN(bal) ? {} : {bal})});
   }
-  return {out, bad};
+  return {out, bad, mdy};
 }
 const txKey = t => t.date + '|' + t.amount.toFixed(2) + '|' + norm(t.text);
 function dedupe(list){
@@ -1194,6 +1212,9 @@ function excelDate(serial, d1904){
   const d = new Date((d1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)) + Math.floor(serial) * 86400000);
   return Number.isNaN(d.getTime()) ? String(serial) : d.toISOString().slice(0, 10);
 }
+// Ett datum sparas som ett tal i Excel. Det är cellens format som säger att det är ett datum.
+const isDateFmt = (id, code) => (id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)
+  || /[ymdhs]/i.test((code || '').replace(/"[^"]*"|\[[^\]]*\]|\\.|_./g, ''));
 async function readXlsx(buf){
   const z = await unzip(buf, n => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^\/]+\.xml)$/i.test(n));
   const xml = s => new DOMParser().parseFromString(s || '<x/>', 'application/xml'), all = (n, tag) => [...n.getElementsByTagNameNS('*', tag)];
@@ -1208,14 +1229,9 @@ async function readXlsx(buf){
   if (!path) throw new Error('inget blad');
   const d1904 = ['1', 'true'].includes(all(wb, 'workbookPr')[0]?.getAttribute('date1904') || '');
   const strings = all(xml(z['xl/sharedStrings.xml']), 'si').map(si => all(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
-  // Ett datum sparas som ett tal. Det är cellens format som säger att det är ett datum.
   const st = xml(z['xl/styles.xml']), fmt = {};
   all(st, 'numFmt').forEach(f => { fmt[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || ''; });
-  const xfs = all(st, 'cellXfs')[0], isDate = (xfs ? all(xfs, 'xf') : []).map(x => {
-    const id = +x.getAttribute('numFmtId');
-    if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
-    return /[ymdhs]/i.test((fmt[id] || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, ''));
-  });
+  const xfs = all(st, 'cellXfs')[0], isDate = (xfs ? all(xfs, 'xf') : []).map(x => isDateFmt(+x.getAttribute('numFmtId'), fmt[x.getAttribute('numFmtId')]));
   const col = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c < 65 || c > 90) break; n = n * 26 + c - 64; } return n - 1; };
   const rows = [];
   for (const row of all(xml(z[path]), 'row')) {
@@ -1231,22 +1247,124 @@ async function readXlsx(buf){
   }
   return rows.filter(r => r.some(x => x !== ''));
 }
+/* ---------- Äldre Excel-filer (.xls) ----------
+   En xls-fil är en liten filstruktur (OLE) med en ström av poster (BIFF8). Här läses bara det som behövs för en tabell:
+   text, tal och datum på första bladet. Inget bibliotek, och inget ur filen körs. */
+function cfbStream(buf, names){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), FREE = 0xFFFFFFFA;
+  const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true), per = ss / 4, at = n => (n + 1) * ss;
+  if ((ss !== 512 && ss !== 4096) || mss !== 64) throw new Error('okänd filstruktur');
+  const fatSecs = [];
+  for (let i = 0; i < 109; i++) { const s = dv.getUint32(76 + i * 4, true); if (s < FREE) fatSecs.push(s); }
+  for (let dif = dv.getUint32(68, true), n = 0; dif < FREE && n < 5000; n++) {
+    for (let i = 0; i < per - 1; i++) { const s = dv.getUint32(at(dif) + i * 4, true); if (s < FREE) fatSecs.push(s); }
+    dif = dv.getUint32(at(dif) + (per - 1) * 4, true);
+  }
+  const fat = n => { const fs = fatSecs[Math.floor(n / per)]; if (fs === undefined) throw new Error('trasig fil'); return dv.getUint32(at(fs) + (n % per) * 4, true); };
+  const chain = (start, size) => {
+    const parts = [];
+    for (let s = start, n = 0; s < FREE && n < 50000 && (size === undefined || parts.length * ss < size); n++, s = fat(s)) parts.push(u8.subarray(at(s), at(s) + ss));
+    const all = new Uint8Array(parts.length * ss); parts.forEach((p, i) => all.set(p, i * ss));
+    return size === undefined ? all : all.subarray(0, size);
+  };
+  const dir = chain(dv.getUint32(48, true)), ddv = new DataView(dir.buffer, dir.byteOffset, dir.byteLength), found = {};
+  let root = null;
+  for (let o = 0; o + 128 <= dir.length; o += 128) {
+    const type = dir[o + 66], nl = ddv.getUint16(o + 64, true);
+    if (!type || nl < 2 || nl > 64) continue;
+    const e = {start: ddv.getUint32(o + 116, true), size: ddv.getUint32(o + 120, true)};
+    if (type === 5) root = e; else if (type === 2) found[new TextDecoder('utf-16le').decode(dir.subarray(o, o + nl - 2))] = e;
+  }
+  const hit = names.map(n => found[n]).find(Boolean);
+  if (!hit) throw new Error('ingen arbetsbok');   // till exempel en lösenordsskyddad xlsx-fil
+  if (hit.size >= dv.getUint32(56, true)) return chain(hit.start, hit.size);
+  if (!root) throw new Error('trasig fil');
+  const mini = chain(root.start, root.size), mfat = chain(dv.getUint32(60, true)), mdv = new DataView(mfat.buffer, mfat.byteOffset, mfat.byteLength), out = new Uint8Array(hit.size);
+  for (let s = hit.start, pos = 0, n = 0; s < FREE && pos < hit.size && n < 50000; n++, pos += mss, s = mdv.getUint32(s * 4, true)) out.set(mini.subarray(s * mss, s * mss + Math.min(mss, hit.size - pos)), pos);
+  return out;
+}
+function readXls(buf){
+  const wb = cfbStream(buf, ['Workbook', 'Book']), dv = new DataView(wb.buffer, wb.byteOffset, wb.byteLength), u16 = new TextDecoder('utf-16le');
+  if (dv.getUint16(0, true) !== 0x0809 || dv.getUint16(4, true) !== 0x0600) throw new Error('för gammalt format');
+  const lat = b => { let s = ''; for (const c of b) s += String.fromCharCode(c); return s; };
+  const str = p => { const cch = dv.getUint16(p, true), f = wb[p + 2], q = p + 3 + (f & 8 ? 2 : 0) + (f & 4 ? 4 : 0); return f & 1 ? u16.decode(wb.subarray(q, q + cch * 2)) : lat(wb.subarray(q, q + cch)); };
+  const sst = [], xf = [], fmt = {}; let d1904 = false, sheetAt = -1, pos = 0;
+  // Delade texter. En text kan fortsätta i nästa post, och börjar då om med en egen byte som säger hur tecknen är sparade.
+  const readSst = chunks => {
+    let ci = 0, q = chunks[0][0] + 8, end = chunks[0][1];
+    const total = dv.getUint32(chunks[0][0] + 4, true), next = () => { if (++ci >= chunks.length) return false; q = chunks[ci][0]; end = chunks[ci][1]; return true; };
+    const skip = n => { while (n > 0) { if (q >= end && !next()) return; const k = Math.min(n, end - q); q += k; n -= k; } };
+    for (let i = 0; i < total; i++) {
+      if (q >= end && !next()) break;
+      const cch = dv.getUint16(q, true), f = wb[q + 2]; q += 3;
+      const runs = f & 8 ? dv.getUint16(q, true) : 0; if (f & 8) q += 2;
+      const ext = f & 4 ? dv.getUint32(q, true) : 0; if (f & 4) q += 4;
+      let s = '', left = cch, wide = f & 1;
+      while (left > 0) {
+        if (q >= end) { if (!next()) break; wide = wb[q] & 1; q++; }
+        const k = Math.min(left, wide ? (end - q) >> 1 : end - q);
+        if (k === 0) { q = end; continue; }
+        s += wide ? u16.decode(wb.subarray(q, q + k * 2)) : lat(wb.subarray(q, q + k));
+        q += wide ? k * 2 : k; left -= k;
+      }
+      skip(runs * 4 + ext); sst.push(s);
+    }
+  };
+  while (pos + 4 <= wb.length) {
+    const id = dv.getUint16(pos, true), len = dv.getUint16(pos + 2, true), p = pos + 4; pos = p + len;
+    if (id === 0x000A) break;
+    if (id === 0x002F) throw new Error('lösenordsskyddad');
+    if (id === 0x0022) d1904 = dv.getUint16(p, true) === 1;
+    else if (id === 0x041E) fmt[dv.getUint16(p, true)] = str(p + 2);
+    else if (id === 0x00E0) xf.push(dv.getUint16(p + 2, true));
+    else if (id === 0x0085 && sheetAt < 0 && wb[p + 5] === 0) sheetAt = dv.getUint32(p, true);
+    else if (id === 0x00FC) {
+      const chunks = [[p, p + len]];
+      while (pos + 4 <= wb.length && dv.getUint16(pos, true) === 0x003C) { const l = dv.getUint16(pos + 2, true); chunks.push([pos + 4, pos + 4 + l]); pos += 4 + l; }
+      readSst(chunks);
+    }
+  }
+  if (sheetAt < 0) throw new Error('inget blad');
+  const isDate = xf.map(id => isDateFmt(id, fmt[id])), rows = [];
+  const put = (r, c, v) => { if (c < 256) (rows[r] = rows[r] || [])[c] = v; };
+  const num = (v, ix) => isDate[ix] && Number.isFinite(v) ? excelDate(v, d1904) : String(Math.round(v * 1e9) / 1e9);
+  const rk = v => { let n; if (v & 2) n = v >> 2; else { const b = new DataView(new ArrayBuffer(8)); b.setUint32(4, (v & 0xFFFFFFFC) >>> 0, true); n = b.getFloat64(0, true); } return v & 1 ? n / 100 : n; };
+  let waiting = null, depth = 0;
+  for (pos = sheetAt; pos + 4 <= wb.length;) {
+    const id = dv.getUint16(pos, true), len = dv.getUint16(pos + 2, true), p = pos + 4; pos = p + len;
+    if (id === 0x0809) { depth++; continue; }
+    if (id === 0x000A) { if (--depth <= 0) break; continue; }
+    if (depth > 1) continue;   // ett inbäddat diagram
+    if (id === 0x0207) { if (waiting) put(waiting[0], waiting[1], str(p)); waiting = null; continue; }
+    if (len < 6) continue;
+    const r = dv.getUint16(p, true), c = dv.getUint16(p + 2, true), ix = dv.getUint16(p + 4, true);
+    if (id === 0x00FD) put(r, c, sst[dv.getUint32(p + 6, true)] ?? '');
+    else if (id === 0x0204) put(r, c, str(p + 6));
+    else if (id === 0x0203) put(r, c, num(dv.getFloat64(p + 6, true), ix));
+    else if (id === 0x027E) put(r, c, num(rk(dv.getInt32(p + 6, true)), ix));
+    else if (id === 0x00BD) { for (let q = p + 4, cc = c; q + 6 <= p + len - 2; q += 6, cc++) put(r, cc, num(rk(dv.getInt32(q + 2, true)), dv.getUint16(q, true))); }
+    else if (id === 0x0006) {   // formel: det sparade resultatet används, formeln räknas aldrig om
+      if (dv.getUint16(p + 12, true) === 0xFFFF) waiting = wb[p + 6] === 0 ? [r, c] : null;
+      else put(r, c, num(dv.getFloat64(p + 6, true), ix));
+    }
+  }
+  return Array.from(rows, r => Array.from(r || [], x => String(x ?? '').replace(/\s+/g, ' ').trim())).filter(r => r.some(x => x !== ''));
+}
 async function handleFiles(files){
   for (const f of files) {
     if (f.size > 20e6) { alert(`${f.name} är för stor.`); continue; }
     const buf = await f.arrayBuffer(), sig = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
-    if (sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0) {
-      alert(`${f.name} är en äldre Excel-fil (.xls) eller en lösenordsskyddad fil, och den kan Gryt inte läsa. Välj CSV eller det nyare Excel-formatet (.xlsx) när du laddar ner från banken, eller öppna filen i Excel och spara om den.`); continue;
-    }
+    const xls = sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0, xlsx = sig[0] === 0x50 && sig[1] === 0x4B;
     let rows, map;
-    if (sig[0] === 0x50 && sig[1] === 0x4B) {
+    if (xls || xlsx) {
       try {
-        rows = await readXlsx(buf);
+        rows = xls ? readXls(buf) : await readXlsx(buf);
         if (!rows.length) throw new Error('tomt blad');
-        const d0 = rows[0].findIndex(c => parseDate(c));
+        const d0 = rows[0].findIndex(c => anyDate(c));
         map = detect(rows) || {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]};
       } catch(e) {
-        alert(`${f.name} gick inte att läsa som Excel-fil. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den som CSV.`); continue;
+        alert(xls ? `${f.name} gick inte att läsa. Filen är lösenordsskyddad, trasig eller sparad i ett mycket gammalt Excel-format. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den utan lösenord.`
+          : `${f.name} gick inte att läsa som Excel-fil. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den som CSV.`); continue;
       }
     } else ({rows, map} = readFileText(decode(buf)));
     const unknown = map.date < 0 || map.amount < 0;
@@ -1387,7 +1505,7 @@ function viewImport(){
       ${S.reminderDay ? `<span class="small pos">✓ Skapad för den ${S.reminderDay}:e. Lägg in den i din kalender om du inte redan gjort det.</span>` : ''}</div></section>`;
   const it = ui.queue[0];
   if (!it) return h;
-  const {out, bad} = buildTx(it);
+  const {out, bad, mdy} = buildTx(it);
   if (it.editing || !out.length) {
     const noHdr = it.map.header < 0;
     const hdr = noHdr ? (it.rows[0] || []).map((c, i) => `Kolumn ${i+1}: ${String(c).slice(0, 24)}`) : (it.rows[it.map.header] || []);
@@ -1417,7 +1535,7 @@ function viewImport(){
   h += `<section class="card"><h2>Granska import: ${esc(it.name)}</h2>
     <p>Period <b>${esc(dates[0])} – ${esc(dates[dates.length-1])}</b>. <b>${fresh.length}</b> nya transaktioner
     ${out.length - fresh.length ? `(${out.length - fresh.length} redan importerade hoppas över)` : ''}${bad ? `, ${bad} rader utan datum/belopp ignoreras` : ''}.</p>
-    <p class="muted small">Insättningar ${kr(inc)} · Uttag ${kr(exp)}</p>
+    <p class="muted small">Insättningar ${kr(inc)} · Uttag ${kr(exp)}${mdy ? ' · Datumen i filen står med månaden först och är lästa så. Kontrollera att perioden stämmer.' : ''}</p>
     <div class="preview"><table><tr><th>Datum</th><th>Text</th><th class="num">Belopp</th></tr>
       ${fresh.slice(0,8).map(t => `<tr><td>${esc(t.date)}</td><td class="tx-text">${txLabel(t)}</td><td class="num">${kr2(t.amount)}</td></tr>`).join('')}
       ${fresh.length > 8 ? `<tr><td colspan="3" class="muted">… och ${fresh.length-8} till</td></tr>` : ''}</table></div>
@@ -1619,6 +1737,14 @@ function viewOverview(){
         ${tip ? tipList([tip]) : ''}<p class="small" style="margin:8px 0 0">${more('loans')}</p></section>`;
     }
   }
+  if (want('plans') && (S.plans || []).length) {
+    const ps = plansSummary(), g = S.savingsGoal;
+    B.plans = `<section class="card"><h2>Sparmål och projekt</h2>
+      ${ps.rows.slice(0, 4).map(({p, c}) => `<div class="plan"><div class="row"><b>${esc(p.name)}</b><span class="muted small">${kr(c.saved)} av ${kr(c.target)}</span><span class="spacer"></span>${stHtml(c.st)}</div>
+        <div class="ptrack${c.left <= 0 && c.target > 0 ? ' done' : ''}" role="img" aria-label="${Math.round(c.pct * 100)} procent sparat"><div style="width:${Math.round(c.pct * 100)}%"></div></div></div>`).join('')}
+      <p class="small" style="margin:8px 0 0">Målen behöver tillsammans <b>${kr(ps.demand)} i månaden</b>${g ? (ps.demand <= g + 0.5 ? `, och det ryms i sparmålet på ${kr(g)}` : `, <span class="neg">${kr(ps.demand - g)} mer än sparmålet på ${kr(g)}</span>`) : ''}.
+        <button class="link" data-goto="plans">${ps.rows.length > 4 ? `Visa alla ${ps.rows.length} mål` : 'Öppna Sparmål'}</button></p></section>`;
+  }
   if (want('worth')) {
     const w = worthAt(curYM()), has = Object.keys(S.balances).length || (S.assets || []).length || (S.loans || []).length;
     B.worth = has ? `<section class="card"><h2>Nettoförmögenhet</h2><div class="kpis" style="margin:0 0 8px">
@@ -1643,6 +1769,7 @@ const DASH_BLOCKS = [
   ['kpis',    'Inkomster, utgifter och sparande'],
   ['cats',    'Utgifter per kategori'],
   ['history', 'Målhistorik'],
+  ['plans',   'Sparmål och projekt'],
   ['compare', 'Jämfört med liknande hushåll'],
   ['trend',   'Inkomster och utgifter per månad'],
   ['year',    'Året hittills (från fliken År)'],
@@ -2019,6 +2146,138 @@ function viewLoans(){
     <div class="row"><span class="spacer"></span>${loans.length ? `<button class="btn" data-act="loancancel">Avbryt</button>` : ''}<button class="btn primary" data-act="loansave">${e ? 'Spara' : 'Lägg till'}</button></div></section>`;
   else h += `<div class="row"><button class="btn" data-act="loannew">+ Lägg till lån</button></div>`;
   h += `<p class="small muted" style="margin-top:14px">Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning. Kalkylen bygger på det du själv har fyllt i. Stäm av med banken innan du fattar större beslut.</p>`;
+  return h;
+}
+
+/* ---------- Sparmål och projekt ----------
+   Ett sparmål har ett belopp. Ett projekt (takbyte, värmepump) har en kalkyl med rader, och beloppet räknas ur den.
+   Allt sparas krypterat tillsammans med resten (S.plans). */
+const ROT_PCT = 30, ROT_CAP = 50000;   // rotavdrag: procent av arbetskostnaden och tak per person och år. Går att ändra per projekt.
+function cleanPlan(p){
+  if (!p || typeof p !== 'object') return null;
+  const kind = p.kind === 'projekt' ? 'projekt' : 'spar';
+  const lines = kind === 'projekt' ? (Array.isArray(p.lines) ? p.lines : []).filter(x => x && typeof x === 'object').slice(0, 30)
+    .map(x => ({text: String(x.text || '').trim().slice(0, 60), amount: Math.round(clampNum(x.amount, 0, 1e8)), work: !!x.work})).filter(x => x.text || x.amount) : [];
+  return {id: String(p.id || b64(rnd(6))).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'x' + Date.now(),
+    name: String(p.name || '').trim().slice(0, 40) || (kind === 'projekt' ? 'Projekt' : 'Sparmål'), kind,
+    target: Math.round(clampNum(p.target, 0, 1e9)), due: /^\d{4}-(0[1-9]|1[0-2])$/.test(p.due) ? p.due : '',
+    saved: Math.round(clampNum(p.saved, 0, 1e9)), acct: String(p.acct || '').slice(0, 60), monthly: Math.round(clampNum(p.monthly, 0, 1e7)),
+    ...(kind === 'projekt' ? {lines, rot: !!p.rot, rotPct: Math.round(clampNum(p.rotPct ?? ROT_PCT, 0, 100)), rotCap: Math.round(clampNum(p.rotCap ?? ROT_CAP, 0, 1e6)),
+      rotPersons: +p.rotPersons === 2 ? 2 : 1, yearSaving: Math.round(clampNum(p.yearSaving, 0, 1e7)),
+      loanRate: Math.round(clampNum(p.loanRate, 0, 40) * 100) / 100, loanYears: Math.round(clampNum(p.loanYears, 0, 50))} : {})};
+}
+function planCalc(p){
+  const now = ymIndex(curYM()), proj = p.kind === 'projekt';
+  const cost = proj ? p.lines.reduce((a, x) => a + x.amount, 0) : p.target;
+  const work = proj ? p.lines.filter(x => x.work).reduce((a, x) => a + x.amount, 0) : 0;
+  const rot = proj && p.rot ? Math.min(work * p.rotPct / 100, p.rotCap * p.rotPersons) : 0;
+  const target = Math.max(0, cost - rot);
+  const bal = p.acct && S.balances[p.acct] ? balanceAt(p.acct, curYM()) : null, linked = bal !== null;
+  const saved = Math.max(0, linked ? bal : p.saved), left = Math.max(0, target - saved);
+  const months = p.due ? ymIndex(p.due) - now : null;
+  const need = left <= 0 ? 0 : months === null ? null : months <= 0 ? left : left / months;   // kronor per månad för att hinna
+  const doneIn = left <= 0 ? 0 : p.monthly > 0 ? Math.ceil(left / p.monthly) : null;
+  let st;
+  if (target <= 0) st = {k:'warn', icon:'…', txt:'Inget belopp ännu'};
+  else if (left <= 0) st = {k:'ok', icon:'✓', txt:'Målet är nått'};
+  else if (months !== null && months <= 0) st = {k:'fail', icon:'✗', txt: kr(left) + ' fattas och måldatumet har passerat'};
+  else if (months !== null && p.monthly > 0) st = p.monthly + 0.5 >= need ? {k:'ok', icon:'✓', txt:'I fas'} : {k:'fail', icon:'✗', txt: kr(need - p.monthly) + ' för lite i månaden'};
+  else if (months !== null) st = {k:'warn', icon:'…', txt:'Kräver ' + kr(need) + ' i månaden'};
+  else if (p.monthly > 0) st = {k:'ok', icon:'→', txt:'Klart ' + ymLabel(ymFromIdx(now + doneIn))};
+  else st = {k:'warn', icon:'…', txt:'Sätt ett datum eller ett belopp per månad'};
+  // Lån för det som fattas den dag projektet ska betalas
+  const borrow = months !== null && months > 0 ? Math.max(0, left - p.monthly * months) : left;
+  let loan = null;
+  if (proj && p.loanYears > 0 && borrow > 0) {
+    const r = p.loanRate / 100 / 12, n = p.loanYears * 12, pay = r > 0 ? borrow * r / (1 - Math.pow(1 + r, -n)) : borrow / n;
+    loan = {borrow, pay, interest: pay * n - borrow, years: p.loanYears};
+  }
+  return {cost, work, rot, target, saved, linked, left, months, need, doneIn, st, loan,
+    payback: proj && p.yearSaving > 0 && target > 0 ? target / p.yearSaving : null, pct: target > 0 ? Math.min(1, saved / target) : 0,
+    demand: left <= 0 ? 0 : (need ?? p.monthly)};   // vad målet tar i anspråk per månad
+}
+function plansSummary(){
+  const rows = (S.plans || []).map(p => ({p, c: planCalc(p)})), tot = f => rows.reduce((a, x) => a + f(x.c), 0);
+  return {rows, saved: tot(c => Math.min(c.saved, c.target)), target: tot(c => c.target), left: tot(c => c.left), demand: tot(c => c.demand)};
+}
+const yrs = v => new Intl.NumberFormat('sv-SE', {maximumFractionDigits: 1}).format(v) + ' år';
+// Meningar om ett mål: används både i listan och som förhandsvisning i formuläret.
+function planFacts(p, c){
+  const out = [];
+  if (p.kind === 'projekt' && c.cost > 0) out.push(`Kalkyl ${kr(c.cost)}${c.rot > 0 ? `, rotavdrag −${kr(c.rot)}, att betala <b>${kr(c.target)}</b>` : ''}.`);
+  if (c.target > 0) out.push(`Sparat ${kr(c.saved)} av ${kr(c.target)}${c.linked ? ` (saldot på ${esc(p.acct)})` : ''}${c.left > 0 ? `, kvar ${kr(c.left)}` : ''}.`);
+  if (c.left > 0 && c.months !== null && c.months > 0) out.push(`För att hinna till ${esc(ymLabel(p.due))} behövs <b>${kr(c.need)} i månaden</b> i ${c.months} ${c.months === 1 ? 'månad' : 'månader'}.`);
+  if (c.left > 0 && p.monthly > 0) out.push(`Med ${kr(p.monthly)} i månaden är du klar ${esc(ymLabel(ymFromIdx(ymIndex(curYM()) + c.doneIn)))}.`);
+  if (c.loan) out.push(`Lånar du de ${kr(c.loan.borrow)} som fattas: ${kr(c.loan.pay)} i månaden i ${c.loan.years} år, och ${kr(c.loan.interest)} i ränta totalt.`);
+  if (c.payback !== null) out.push(`Sparar projektet ${kr(p.yearSaving)} om året har det betalat sig efter ${yrs(c.payback)}${c.loan ? ', räntan oräknad' : ''}.`);
+  return out;
+}
+function planDraftFrom(p, kind){
+  const d = p ? structuredClone(p) : {kind, name:'', target:'', due:'', saved:'', acct:'', monthly:'', rot:false, rotPct:ROT_PCT, rotCap:ROT_CAP, rotPersons:1, yearSaving:'', loanRate:'', loanYears:''};
+  if (d.kind === 'projekt' && !(d.lines || []).length) d.lines = [{text:'Material', amount:'', work:false}, {text:'Arbete', amount:'', work:true}];
+  for (const k of ['target', 'saved', 'monthly', 'yearSaving', 'loanRate', 'loanYears']) d[k] = d[k] ? String(d[k]).replace('.', ',') : '';
+  return d;
+}
+function planPreview(){
+  const d = ui.planDraft; if (!d) return '';
+  const p = cleanPlan({...d, id:'x'}), c = planCalc(p), facts = planFacts(p, c);
+  return facts.length ? facts.join(' ') : (d.kind === 'projekt' ? 'Fyll i raderna i kalkylen så räknar Gryt.' : 'Fyll i beloppet så räknar Gryt.');
+}
+function viewPlans(){
+  const sum = plansSummary(), plans = S.plans || [], f = ui.planForm, d = ui.planDraft;
+  let h = `<section class="card"><h2>Sparmål och projekt</h2>
+    <p class="muted small" style="margin:0">Spara till något bestämt, som en semester, eller räkna på ett projekt som takbyte eller värmepump.
+    Gryt räknar ut vad som behövs per månad och säger till om du ligger efter. Allt sparas krypterat här på ${DEVICE}.</p></section>`;
+  if (plans.length) {
+    const g = S.savingsGoal;
+    h += `<div class="kpis">
+      <div class="kpi"><div class="lbl">Sparat till målen</div><div class="val">${krM(sum.saved)}</div><div class="sub">av ${krM(sum.target)}</div></div>
+      <div class="kpi"><div class="lbl">Kvar att spara</div><div class="val">${krM(sum.left)}</div><div class="sub">${plans.length} ${plans.length === 1 ? 'mål' : 'mål'}</div></div>
+      <div class="kpi"><div class="lbl">Behövs per månad</div><div class="val">${kr(sum.demand)}</div><div class="sub">${!g ? 'Sätt ett sparmål per månad under Budget, så jämför Gryt'
+        : sum.demand <= g + 0.5 ? `<span class="st st-ok"><span class="ic">✓</span> ryms i sparmålet på ${kr(g)}</span>` : `<span class="st st-fail"><span class="ic">✗</span> ${kr(sum.demand - g)} mer än sparmålet på ${kr(g)}</span>`}</div></div></div>`;
+    h += `<section class="card"><h2>Dina mål</h2>${sum.rows.map(({p, c}) => `<div class="plan">
+      <div class="row"><b>${esc(p.name)}</b><span class="muted small">${p.kind === 'projekt' ? 'Projekt' : 'Sparmål'}${p.due ? ' · klart ' + esc(ymLabel(p.due)) : ''}</span><span class="spacer"></span>${stHtml(c.st)}</div>
+      <div class="ptrack${c.left <= 0 && c.target > 0 ? ' done' : ''}" role="img" aria-label="${Math.round(c.pct * 100)} procent sparat"><div style="width:${Math.round(c.pct * 100)}%"></div></div>
+      <p class="small muted" style="margin:0 0 4px">${planFacts(p, c).join(' ')}</p>
+      <div class="row small"><button class="link" data-act="planedit" data-id="${esc(p.id)}" aria-label="Ändra ${esc(p.name)}">Ändra</button> · <button class="link danger" data-act="plandel" data-id="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></div>
+    </div>`).join('')}</section>`;
+  }
+  if (f && d) {
+    const proj = d.kind === 'projekt', accts = Object.keys(S.balances), old = plans.find(p => p.id === f);
+    const v = k => esc(d[k] ?? '');
+    h += `<section class="card" id="planFormCard"><h2>${old ? 'Ändra ' + esc(old.name) : proj ? 'Nytt projekt' : 'Nytt sparmål'}</h2>
+      <div class="pwform loanform">
+        <label>Namn<input data-pf="name" id="pfName" maxlength="40" value="${v('name')}" placeholder="${proj ? 't.ex. Takbyte' : 't.ex. Semester i sommar'}"></label>
+        <label>Typ<select data-pf="kind"><option value="spar" ${proj ? '' : 'selected'}>Sparmål med ett belopp</option><option value="projekt" ${proj ? 'selected' : ''}>Projekt med kalkyl</option></select></label>
+        ${proj ? '' : `<label>Belopp att spara ihop<input data-pf="target" inputmode="decimal" value="${v('target')}" placeholder="kronor"></label>`}
+        <label>Klart senast (valfritt)<input type="month" data-pf="due" value="${v('due')}" placeholder="ÅÅÅÅ-MM"></label>
+        <label>Sparat hittills<input data-pf="saved" inputmode="decimal" value="${v('saved')}" placeholder="kronor"></label>
+        <label>Sparar per månad (valfritt)<input data-pf="monthly" inputmode="decimal" value="${v('monthly')}" placeholder="kronor"></label>
+        ${accts.length ? `<label style="grid-column:1/-1">Följ saldot på ett konto i stället (valfritt)<select data-pf="acct"><option value="">Nej, jag skriver in beloppet själv</option>${accts.map(a => `<option value="${esc(a)}" ${d.acct === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+          <span class="small">Då räknas kontots senaste saldo i bankfilen som sparat. Koppla bara ett mål till varje konto.</span></label>` : ''}
+      </div>
+      ${proj ? `<h3 style="margin-top:14px">Kalkyl</h3>
+        <div class="plines">${d.lines.map((x, i) => `<div class="pline"><input data-pl="${i}" data-plf="text" maxlength="60" value="${esc(x.text ?? '')}" aria-label="Rad ${i + 1}: vad" placeholder="t.ex. Takpannor">
+          <input data-pl="${i}" data-plf="amount" inputmode="decimal" value="${esc(x.amount ?? '')}" aria-label="Rad ${i + 1}: kronor" placeholder="kronor" style="text-align:right">
+          <label class="tap"><input type="checkbox" data-pl="${i}" data-plf="work" ${x.work ? 'checked' : ''} aria-label="Rad ${i + 1} är arbetskostnad"> Arbete</label>
+          <button class="link danger" data-act="planlinedel" data-i="${i}" aria-label="Ta bort rad ${i + 1}">Ta bort</button></div>`).join('')}</div>
+        <div class="row" style="margin-top:8px">${d.lines.length < 30 ? '<button class="btn small" data-act="planline">+ Lägg till rad</button>' : ''}<span class="muted small">Kryssa i Arbete på rader som är arbetskostnad. Bara de ger rotavdrag.</span></div>
+        <div class="pwform loanform" style="margin-top:14px">
+          <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-pf="rot" ${d.rot ? 'checked' : ''}> Räkna med rotavdrag på arbetet</label>
+          ${d.rot ? `<label>Rotavdrag i procent<input data-pf="rotPct" inputmode="decimal" value="${v('rotPct')}"></label>
+            <label>Tak per person och år<input data-pf="rotCap" inputmode="decimal" value="${v('rotCap')}"></label>
+            <label>Antal ägare som delar på avdraget<select data-pf="rotPersons"><option value="1" ${+d.rotPersons === 2 ? '' : 'selected'}>1 person</option><option value="2" ${+d.rotPersons === 2 ? 'selected' : ''}>2 personer</option></select></label>
+            <span class="small muted" style="grid-column:1/-1">Förvalt är ${ROT_PCT} procent och ${kr(ROT_CAP)} per person och år. Reglerna ändras ibland, och taket delas med annat rot- och rutarbete samma år. Kontrollera hos Skatteverket.</span>` : ''}
+          <label>Sparar per år när det är klart (valfritt)<input data-pf="yearSaving" inputmode="decimal" value="${v('yearSaving')}" placeholder="t.ex. lägre elkostnad"></label>
+          <span></span>
+          <label>Om du lånar det som fattas: ränta i procent<input data-pf="loanRate" inputmode="decimal" value="${v('loanRate')}" placeholder="t.ex. 6,5"></label>
+          <label>Återbetalning i år<input data-pf="loanYears" inputmode="numeric" value="${v('loanYears')}" placeholder="tomt = inget lån"></label>
+        </div>` : ''}
+      <p class="notice small" id="pfPreview">${planPreview()}</p>
+      <p class="neg small" id="pfErr" role="alert"></p>
+      <div class="row"><span class="spacer"></span><button class="btn" data-act="plancancel">Avbryt</button><button class="btn primary" data-act="plansave">${old ? 'Spara' : 'Lägg till'}</button></div></section>`;
+  } else h += `<div class="row"><button class="btn primary" data-act="plannew" data-kind="spar">+ Nytt sparmål</button><button class="btn" data-act="plannew" data-kind="projekt">+ Nytt projekt med kalkyl</button></div>`;
+  h += `<p class="small muted" style="margin-top:14px">Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning. Kalkylen bygger på det du själv har fyllt i. Ta in offerter och stäm av med Skatteverket och banken innan du bestämmer dig.</p>`;
   return h;
 }
 
@@ -2488,7 +2747,7 @@ function usageReport(){
     `Manuellt ändrade kategorier: ${S.tx.filter(t => t.cat).length} · Egna regler: ${S.rules.length} · Inlärda butiker: ${Object.keys(S.learned).length} · Namngivna Swish-nummer: ${Object.keys(S.swishNames || {}).length}`,
     `Kategorier med mål: ${S.categories.filter(c => c.budget > 0).length} · Sparmål: ${S.savingsGoal ? 'ja' : 'nej'} · Hushåll ifyllt: ${S.household?.members?.length ? 'ja' : 'nej'}`,
     `Flyttar mellan konton hittade: ${transferPairs().size / 2}`,
-    `Lån inlagda: ${(S.loans || []).length} · varav kopplade till bankfilen: ${(S.loans || []).filter(l => l.match).length} · Tillgångar inlagda: ${(S.assets || []).length} · Konton med saldo: ${Object.keys(S.balances || {}).length}`,
+    `Lån inlagda: ${(S.loans || []).length} · varav kopplade till bankfilen: ${(S.loans || []).filter(l => l.match).length} · Tillgångar inlagda: ${(S.assets || []).length} · Sparmål och projekt: ${(S.plans || []).length} · Konton med saldo: ${Object.keys(S.balances || {}).length}`,
     `Fakturor från Klarna, Resurs m.fl.: ${S.tx.filter(isInvoice).length} · varav uppdelade: ${S.tx.filter(t => isInvoice(t) && validSplit(t)).length} · uppdelade totalt: ${S.tx.filter(validSplit).length}`,
     ``,
     `Filformat (bara kolumnrubriker):`,
@@ -2549,7 +2808,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('active', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   navShow();
   const v = {welcome:viewWelcome, setpw:viewSetPw, recovery:viewRecovery, locked:viewLocked, nocrypto:viewNoCrypto,
-    feedback:viewFeedback, subs:viewSubs, loans:viewLoans, worth:viewWorth, overview:viewOverview, year:viewYear, tx:viewTx, budget:viewBudget, import:viewImport, settings:viewSettings}[view] || EXTRA_VIEWS[view] || viewOverview;
+    feedback:viewFeedback, subs:viewSubs, plans:viewPlans, loans:viewLoans, worth:viewWorth, overview:viewOverview, year:viewYear, tx:viewTx, budget:viewBudget, import:viewImport, settings:viewSettings}[view] || EXTRA_VIEWS[view] || viewOverview;
   $('#app').innerHTML = (storageOk ? '' : `<p class="notice"><b>Obs!</b> Den här webbläsaren tillåter inte att sidan sparar data. Allt försvinner när fliken stängs.
     Öppna filen i Edge, Chrome eller Firefox, eller spara en säkerhetskopia under "Regler &amp; data" innan du stänger.</p>`)
     + (ui.flash && unlocked() ? `<p class="notice small" role="status" style="border-color:var(--good)">✓ ${esc(ui.flash)}</p>` : '')
@@ -2565,7 +2824,7 @@ function render(){
   document.title = (VIEW_TITLES[view] ? VIEW_TITLES[view] + ' – ' : '') + 'Gryt Finance, budgetapp';
 }
 const VIEW_TITLES = {welcome:'Välkommen', setpw:'Välj lösenord', recovery:'Återställningskod', locked:'Låst', nocrypto:'Webbläsaren stöds inte',
-  overview:'Översikt', year:'Året', tx:'Transaktioner', budget:'Budget', subs:'Abonnemang', loans:'Lån', worth:'Förmögenhet', import:'Importera', settings:'Regler och data', feedback:'Feedback'};
+  overview:'Översikt', year:'Året', tx:'Transaktioner', budget:'Budget', subs:'Abonnemang', plans:'Sparmål', loans:'Lån', worth:'Förmögenhet', import:'Importera', settings:'Regler och data', feedback:'Feedback'};
 // Byter man vy flyttas fokus till rubriken, så att skärmläsare läser upp den nya sidan och Tab börjar från toppen.
 // Radera all data: frågan ställs i sidan i stället för i en systemruta, så att knapparna säger vad de gör.
 const wipeAsk = label => !ui.wipeAsk ? `<button class="btn danger" data-act="wipe">${label}</button>`
@@ -2708,7 +2967,7 @@ async function lockNow(){
   locking = true;   // en fil som delas medan appen låses ska vänta, inte försvinna
   try { save(); await saveChain; } finally { locking = false; }
   S = null; DEK = null;
-  Object.assign(ui, {queue:[], suggest:null, groups:[], fbText:'', restoreEnv:null, flash:'', lockErr:'', useCode:false, dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, vcfMsg:'', pickKey:null, delOffer:null, doneFiles:[]});
+  Object.assign(ui, {queue:[], suggest:null, groups:[], fbText:'', restoreEnv:null, flash:'', lockErr:'', useCode:false, dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, vcfMsg:'', pickKey:null, delOffer:null, doneFiles:[]});
   $('#errbar').style.display = 'none';
   go('locked');
 }
@@ -2731,6 +2990,7 @@ function restoreBackup(s){
       .filter(([k,v]) => /^swish 07\d{8}$/.test(k) && typeof v === 'string' && v.trim()).slice(0, 2000).map(([k,v]) => [k, v.trim().slice(0,40)]));
     s.loans = (Array.isArray(s.loans) ? s.loans : []).slice(0, 50).map(cleanLoan).filter(Boolean);
     s.assets = (Array.isArray(s.assets) ? s.assets : []).slice(0, 100).map(cleanAsset).filter(Boolean);
+    s.plans = (Array.isArray(s.plans) ? s.plans : []).slice(0, 50).map(cleanPlan).filter(Boolean);
     s.balances = cleanBalances(s.balances);
     s.balExclude = Object.fromEntries(Object.keys(s.balExclude && typeof s.balExclude === 'object' ? s.balExclude : {}).slice(0, 50).map(k => [String(k).slice(0, 60), true]));
     s.borrowers = s.borrowers === 2 ? 2 : 1;
@@ -2962,6 +3222,25 @@ app.addEventListener('click', async e => {
       const sg = ui.suggest; if (sg && sg.kind === 'learned') delete S.learned[sg.key];
       ui.suggest = null; save(); return render();
     }
+    case 'plannew': ui.planForm = 'new'; ui.planDraft = planDraftFrom(null, el.dataset.kind === 'projekt' ? 'projekt' : 'spar'); render(); $('#planFormCard')?.scrollIntoView({block:'start'}); return $('#pfName')?.focus();
+    case 'planedit': { const pl = S.plans.find(x => x.id === el.dataset.id); if (!pl) return; ui.planForm = pl.id; ui.planDraft = planDraftFrom(pl); render(); $('#planFormCard')?.scrollIntoView({block:'start'}); return $('#pfName')?.focus(); }
+    case 'plancancel': ui.planForm = null; ui.planDraft = null; return render();
+    case 'plandel': {
+      const pl = S.plans.find(x => x.id === el.dataset.id); if (!pl) return;
+      if (!confirm(`Ta bort "${pl.name}"?`)) return;
+      S.plans = S.plans.filter(x => x.id !== pl.id); if (ui.planForm === pl.id) { ui.planForm = null; ui.planDraft = null; } save(); return render();
+    }
+    case 'planline': { const dr = ui.planDraft; if (!dr || dr.lines.length >= 30) return; dr.lines.push({text:'', amount:'', work:false}); render(); return $(`[data-pl="${dr.lines.length - 1}"][data-plf="text"]`)?.focus(); }
+    case 'planlinedel': { const dr = ui.planDraft; if (!dr) return; dr.lines.splice(+el.dataset.i, 1); render(); return $('[data-act="planline"]')?.focus(); }
+    case 'plansave': {
+      const dr = ui.planDraft; if (!dr) return;
+      const old = S.plans.find(x => x.id === ui.planForm), pl = cleanPlan({...dr, id: old ? old.id : undefined});
+      const err = !String(dr.name || '').trim() ? 'Ge målet ett namn.' : pl.kind === 'spar' && !(pl.target > 0) ? 'Skriv beloppet du vill spara ihop.'
+        : pl.kind === 'projekt' && !pl.lines.some(x => x.amount > 0) ? 'Fyll i minst en rad med belopp i kalkylen.' : dr.due && !pl.due ? 'Skriv månaden som ÅÅÅÅ-MM, till exempel 2027-06.' : '';
+      if (err) { $('#pfErr').textContent = err; return; }
+      if (old) S.plans[S.plans.indexOf(old)] = pl; else if (S.plans.length < 50) S.plans.push(pl);
+      ui.planForm = null; ui.planDraft = null; ui.flash = old ? 'Målet är uppdaterat.' : 'Målet är tillagt.'; save(); return go('plans');
+    }
     case 'loannew': ui.loanForm = 'new'; render(); return $('#lfName')?.focus();
     case 'loanedit': ui.loanForm = el.dataset.id; render(); $('#loanFormCard')?.scrollIntoView({block:'start'}); return $('#lfName')?.focus();
     case 'loancancel': ui.loanForm = null; return render();
@@ -3124,7 +3403,7 @@ app.addEventListener('click', async e => {
       ui.wipeAsk = false;
       await saveChain; S = fresh(); DEK = null; LOCKS = null; dropStored();
       bioOff(); ui.delOffer = null; ui.doneFiles = [];
-      Object.assign(ui, {queue:[], suggest:null, restoreEnv:null, useCode:false, lockErr:'', dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, vcfMsg:'', pickKey:null}); sharedFile = null; return go('welcome');
+      Object.assign(ui, {queue:[], suggest:null, restoreEnv:null, useCode:false, lockErr:'', dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, vcfMsg:'', pickKey:null}); sharedFile = null; return go('welcome');
   }
 });
 
@@ -3173,6 +3452,11 @@ app.addEventListener('change', async e => {
     else S.household.lunchOut = t.checked;
     save(); return render();
   }
+  if (ui.planDraft && (t.dataset.pf === 'kind' || t.dataset.pf === 'rot')) {   // andra fält visas, så formuläret ritas om
+    const k = t.dataset.pf; ui.planDraft[k] = k === 'rot' ? t.checked : t.value;
+    if (k === 'kind' && t.value === 'projekt' && !(ui.planDraft.lines || []).length) ui.planDraft = planDraftFrom({...ui.planDraft, lines: []});
+    render(); return $(`[data-pf="${k}"]`)?.focus();
+  }
   if (t.id === 'borrowers') { S.borrowers = t.value === '2' ? 2 : 1; save(); return render(); }
   if (t.id === 'loanExtra') { ui.loanExtra = Math.max(0, Math.min(1e6, +t.value || 0)); render(); return $('#loanExtra')?.focus(); }
   if (t.id === 'lfPlan') { const l = $('#lfPayL'); if (l) l.firstChild.textContent = t.value === 'ann' ? 'Betalar per månad, totalt' : 'Amortering per månad'; return; }
@@ -3198,7 +3482,7 @@ app.addEventListener('change', async e => {
     const it = ui.queue[0], v = +t.value;
     it.manual = true;
     if (t.dataset.map === 'header') {
-      if (v < 0) it.map = {header:-1, date:(it.rows[0] || []).findIndex(c => parseDate(c)), amount:-1, texts:[]};
+      if (v < 0) it.map = {header:-1, date:(it.rows[0] || []).findIndex(c => anyDate(c)), amount:-1, texts:[]};
       else { const det = detect(it.rows.slice(v)); it.map = det ? {...det, header: v + det.header} : {header:v, date:-1, amount:-1, texts:[]}; }
     }
     else if (t.dataset.map === 'text') it.map.texts = v >= 0 ? [v] : [];
@@ -3260,6 +3544,12 @@ app.addEventListener('change', async e => {
 let qTimer;
 app.addEventListener('input', e => {
   if (e.target.id === 'fbText') { ui.fbText = e.target.value; return; }
+  if (ui.planDraft && (e.target.dataset.pf || e.target.dataset.pl !== undefined)) {   // utkastet följer fälten; förhandsvisningen räknas om utan att sidan ritas om
+    const el = e.target, val = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.dataset.pf) ui.planDraft[el.dataset.pf] = val; else { const ln = ui.planDraft.lines[+el.dataset.pl]; if (ln) ln[el.dataset.plf] = val; }
+    const pv = $('#pfPreview'); if (pv) pv.innerHTML = planPreview();
+    return;
+  }
   if (e.target.dataset.splitamt !== undefined) {   // räkna om resten direkt, utan att rita om (så markören stannar)
     ui.splitRows[+e.target.dataset.splitamt].amount = e.target.value;
     const t = S.tx.find(x => x.id === ui.splitId), r = t ? splitRemainder(t) : 0, el = $('#splitRest');
