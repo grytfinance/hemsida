@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I2wgwqs5ISxjKsiA9iuxrN2nXQrL+o3elhzJJn8yFgQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fShhw2PXiWdeDI7yoSZe6FEt615G2xg+or94TqSJZIM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -348,7 +348,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.13 beta';
+const VERSION = '0.1.14 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -2261,13 +2261,13 @@ function viewPlans(){
           <input data-pl="${i}" data-plf="amount" inputmode="decimal" value="${esc(x.amount ?? '')}" aria-label="Rad ${i + 1}: kronor" placeholder="kronor" style="text-align:right">
           <label class="tap"><input type="checkbox" data-pl="${i}" data-plf="work" ${x.work ? 'checked' : ''} aria-label="Rad ${i + 1} är arbetskostnad"> Arbete</label>
           <button class="link danger" data-act="planlinedel" data-i="${i}" aria-label="Ta bort rad ${i + 1}">Ta bort</button></div>`).join('')}</div>
-        <div class="row" style="margin-top:8px">${d.lines.length < 30 ? '<button class="btn small" data-act="planline">+ Lägg till rad</button>' : ''}<span class="muted small">Kryssa i Arbete på rader som är arbetskostnad. Bara de ger rotavdrag.</span></div>
+        <div class="row" style="margin-top:8px">${d.lines.length < 30 ? '<button class="btn small" data-act="planline">+ Lägg till rad</button>' : ''}<span class="muted small">Kryssa i Arbete på rader som är arbetskostnad. Bara de ger rotavdrag. Köper du en värmepump installerad till fast pris räknas en schablon som arbete: 35 procent av priset för bergvärme och 30 procent för luftvärmepump. Dela då upp priset på två rader.</span></div>
         <div class="pwform loanform" style="margin-top:14px">
           <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-pf="rot" ${d.rot ? 'checked' : ''}> Räkna med rotavdrag på arbetet</label>
           ${d.rot ? `<label>Rotavdrag i procent<input data-pf="rotPct" inputmode="decimal" value="${v('rotPct')}"></label>
             <label>Tak per person och år<input data-pf="rotCap" inputmode="decimal" value="${v('rotCap')}"></label>
             <label>Antal ägare som delar på avdraget<select data-pf="rotPersons"><option value="1" ${+d.rotPersons === 2 ? '' : 'selected'}>1 person</option><option value="2" ${+d.rotPersons === 2 ? 'selected' : ''}>2 personer</option></select></label>
-            <span class="small muted" style="grid-column:1/-1">Förvalt är ${ROT_PCT} procent och ${kr(ROT_CAP)} per person och år. Reglerna ändras ibland, och taket delas med annat rot- och rutarbete samma år. Kontrollera hos Skatteverket.</span>` : ''}
+            <span class="small muted" style="grid-column:1/-1">Förvalt är ${ROT_PCT} procent av arbetskostnaden och högst ${kr(ROT_CAP)} per person och år. Rot och rut får tillsammans vara högst ${kr(75000)} per person och år. Du måste äga bostaden, och avdraget kan inte bli större än skatten du har betalat under året. Rot och avdraget för grön teknik ges inte för samma arbete. Reglerna ändras ibland, så kontrollera hos Skatteverket.</span>` : ''}
           <label>Sparar per år när det är klart (valfritt)<input data-pf="yearSaving" inputmode="decimal" value="${v('yearSaving')}" placeholder="t.ex. lägre elkostnad"></label>
           <span></span>
           <label>Om du lånar det som fattas: ränta i procent<input data-pf="loanRate" inputmode="decimal" value="${v('loanRate')}" placeholder="t.ex. 6,5"></label>
