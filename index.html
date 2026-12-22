@@ -13,111 +13,173 @@
 <style>
 :root{
   color-scheme:dark;
-  --page:#070d1a; --surface:#0f1a30; --surface2:#152341; --ink:#e8eefa; --ink2:#9aabc8;
+  --page:#070d1a; --band:#0b1426; --surface:#0f1a30; --surface2:#152341; --ink:#e8eefa; --ink2:#9aabc8;
   --border:rgba(140,170,230,.14); --accent:#4d94f0; --good:#53c556; --warn:#fbb315;
   --f-display:"Bahnschrift","DIN Alternate","DIN Next","D-DIN","Barlow","Segoe UI",system-ui,sans-serif;
   --f-body:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --f-mono:"Cascadia Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 var(--f-body)}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 var(--f-body);overflow-x:clip}
 h1,h2,h3,.wordmark,.btn,.num{font-family:var(--f-display)}
 a{color:var(--accent)}
-a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+a:focus-visible,.btn:focus-visible,summary:focus-visible,.tabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-.draft{background:#3a2a10;color:#ffe2a6;text-align:center;font-size:14px;padding:8px 16px;border-bottom:1px solid rgba(251,179,21,.4)}
 
-header.top{display:flex;align-items:center;gap:20px;padding:22px 0}
+/* Raden som visar hur långt man har kommit på sidan. Syns bara där webbläsaren kan rita den utan skript. */
+.bar{display:none;position:fixed;inset:0 0 auto 0;height:3px;z-index:30;transform-origin:0 50%;background:linear-gradient(90deg,var(--accent),var(--good))}
+
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 0;
+  background:rgba(7,13,26,.82);box-shadow:0 0 0 100vmax rgba(7,13,26,.82);clip-path:inset(0 -100vmax);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.wordmark{font-size:24px;font-weight:700;letter-spacing:3px}
+.wordmark{font-size:22px;font-weight:700;letter-spacing:3px}
 .wordmark small{font-size:13px;font-weight:400;letter-spacing:1px;color:var(--ink2)}
 header.top nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
 header.top nav a{color:var(--ink2);text-decoration:none}
 header.top nav a:hover{color:var(--ink)}
+header.top .btn{padding:7px 16px;font-size:15px}
 
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:56px 0 72px}
-.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;margin:0 0 20px;letter-spacing:-.5px;text-wrap:balance}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:36px 0 40px}
+.hero h1{font-size:clamp(38px,6vw,62px);line-height:1.04;margin:0 0 16px;letter-spacing:-.5px;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent)}
-.lead{font-size:20px;color:var(--ink2);max-width:34em;margin:0 0 28px}
+.lead{font-size:19px;color:var(--ink2);max-width:34em;margin:0 0 22px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-size:17px;font-weight:600;letter-spacing:.3px;text-decoration:none;border:1px solid var(--border);color:var(--ink);background:var(--surface)}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-size:17px;font-weight:600;letter-spacing:.3px;text-decoration:none;border:1px solid var(--border);color:var(--ink);background:var(--surface);transition:transform .15s,filter .15s}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#06101f}
-.btn:hover{filter:brightness(1.1)}
-.fine{font-size:14px;color:var(--ink2);margin-top:14px}
-.phone{justify-self:center;width:min(280px,70vw);border-radius:28px;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b1426;overflow:hidden;background:var(--surface)}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.fine{font-size:14px;color:var(--ink2);margin:12px 0 0}
+.phone{justify-self:center;width:min(236px,62vw);border-radius:26px;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b1426,0 0 90px rgba(77,148,240,.18);overflow:hidden;background:var(--surface)}
 .phone img{display:block;width:100%;height:auto}
 
-section{padding:64px 0;border-top:1px solid var(--border)}
-h2{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
-.sub{color:var(--ink2);max-width:40em;margin:0 0 36px}
+/* Tre löften på en rad direkt under rubriken */
+.nope{display:grid;grid-template-columns:repeat(3,1fr);gap:0;list-style:none;margin:0 0 40px;padding:0;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.nope li{padding:16px 20px 16px 54px;position:relative;font-size:15px;color:var(--ink2);border-left:1px solid var(--border)}
+.nope li:first-child{border-left:0}
+.nope b{display:block;font-family:var(--f-display);font-size:18px;color:var(--ink)}
+.nope li::before{content:"";position:absolute;left:20px;top:19px;width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);
+  background:linear-gradient(45deg,transparent 44%,var(--accent) 44% 56%,transparent 56%)}
 
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px}
-.card h3{font-size:20px;margin:0 0 8px}
+section{padding:0 0 46px}
+section::before{content:"";display:block;height:1px;margin-bottom:42px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55}
+section[id]{scroll-margin-top:64px}
+.band{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+h2{font-size:clamp(26px,3.6vw,34px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--ink2);max-width:40em;margin:0 0 22px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+.card h3{font-size:19px;margin:0 0 6px}
 .card p{margin:0;color:var(--ink2);font-size:16px}
-.card .num{font-size:15px;color:var(--accent);letter-spacing:2px;margin-bottom:10px}
 
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:0}
-.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;color:var(--ink2);font-size:16px}
-.steps li::before{content:counter(s);display:block;font:700 34px/1 var(--f-display);color:var(--accent);margin-bottom:12px}
-.steps b{display:block;color:var(--ink);font-family:var(--f-display);font-size:19px;margin-bottom:4px}
-
-.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.shots img{width:100%;height:auto;border-radius:18px;border:1px solid var(--border)}
-ul.list{margin:0;padding:0;list-style:none}
-ul.list li{padding:12px 0 12px 30px;border-bottom:1px solid var(--border);position:relative}
-ul.list li::before{content:"";position:absolute;left:4px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
-ul.list b{font-family:var(--f-display)}
-
-.check{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.check ol,.check ul{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:16px}
-.card.on{border-color:var(--accent)}
+.check{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check ol,.check ul{margin:8px 0 0;padding-left:20px;color:var(--ink2);font-size:16px}
+.check li{margin:4px 0}
+.card.on{border-color:var(--accent);box-shadow:0 0 50px rgba(77,148,240,.12)}
 .card.on li{color:var(--ink)}
-.check li{margin:6px 0}
 
-.honest{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:28px}
-.honest ul{margin:12px 0 0;padding-left:20px;color:var(--ink2)}
-.honest li{margin:8px 0}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;padding:0;margin:0 0 28px}
+.steps li{counter-increment:s;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 58px;color:var(--ink2);font-size:15.5px}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:14px;font:700 32px/1 var(--f-display);color:var(--accent)}
+.steps b{display:block;color:var(--ink);font-family:var(--f-display);font-size:18px}
 
-.get{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.get .card{display:flex;flex-direction:column;gap:12px}
+.split{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:center}
+.split h3{font-size:20px;margin:0 0 12px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;list-style:none;margin:0;padding:0}
+.feat li{padding:11px 0 11px 22px;border-top:1px solid var(--border);position:relative;font-size:15.5px;color:var(--ink2)}
+.feat li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.feat b{display:block;font-family:var(--f-display);font-size:17px;color:var(--ink)}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shots img{width:100%;height:auto;border-radius:16px;border:1px solid var(--border)}
+.shots img:last-child{margin-top:28px}
+
+/* Flikar utan skript: två dolda radioknappar styr vilken ruta som visas */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label{font-family:var(--f-display);font-size:16px;padding:7px 18px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}
+.tabs input:checked+label{background:var(--accent);border-color:var(--accent);color:#06101f}
+.tabs .pane{display:none;flex-basis:100%;margin-top:6px}
+#t-dator:checked~.pane.dator,#t-android:checked~.pane.android{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;align-items:center}
+.pane ol{margin:0;padding-left:22px;color:var(--ink)}
+.pane li{margin:4px 0}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.honest{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px 24px}
+.honest ul{margin:8px 0 0;padding-left:20px;color:var(--ink2);font-size:15.5px}
+.honest li{margin:7px 0}
+.honest b{color:var(--ink)}
+details{border-bottom:1px solid var(--border);padding:11px 0}
+summary{cursor:pointer;font-family:var(--f-display);font-size:18px}
+details p{color:var(--ink2);margin:8px 0 2px;max-width:44em;font-size:16px}
+.get details{border:0;padding:0}
+.get summary{font-size:15px;color:var(--ink2)}
+
+.get{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.get .card{display:flex;flex-direction:column;gap:10px}
 .get .btn{align-self:flex-start}
 .soon{font-size:13px;font-family:var(--f-display);letter-spacing:1px;color:var(--warn);border:1px solid rgba(251,179,21,.5);border-radius:999px;padding:2px 10px;align-self:flex-start}
 code{font:13px/1.5 var(--f-mono);background:var(--page);border-radius:4px;padding:1px 5px}
 .sum{font:13px/1.5 var(--f-mono);color:var(--ink2);background:var(--page);border:1px dashed var(--border);border-radius:8px;padding:10px;word-break:break-all}
 
-details{border-bottom:1px solid var(--border);padding:14px 0}
-summary{cursor:pointer;font-family:var(--f-display);font-size:19px}
-details p{color:var(--ink2);margin:10px 0 4px;max-width:44em}
-
-footer{border-top:1px solid var(--border);padding:36px 0 56px;color:var(--ink2);font-size:15px}
+footer{border-top:1px solid var(--border);padding:26px 0 40px;color:var(--ink2);font-size:15px}
 footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
+footer p{margin:10px 0 0}
 
 @media (max-width:820px){
-  .hero{grid-template-columns:1fr;padding:32px 0 48px;gap:36px}
-  .three,.steps,.split,.check,.get{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;padding:24px 0 32px;gap:28px}
+  .nope,.steps,.split,.check,.get,.duo,.feat{grid-template-columns:1fr}
+  #t-dator:checked~.pane.dator,#t-android:checked~.pane.android{grid-template-columns:1fr}
+  .nope li{border-left:0;border-top:1px solid var(--border)}
+  .nope li:first-child{border-top:0}
+  .shots{max-width:340px;margin:0 auto}
   header.top nav{display:none}
-  section{padding:48px 0}
+  header.top .btn{margin-left:auto}
+  section{padding-bottom:36px}
+  section::before{margin-bottom:32px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+
+/* Rörelse. Allt är CSS, och den som har bett systemet om mindre rörelse får en stilla sida. */
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(36px) scale(.97)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-56px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(56px)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@keyframes glow{50%{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px #0b1426,0 0 120px rgba(77,148,240,.32)}}
+@media (prefers-reduced-motion:no-preference){
+  .hero>div:first-child>*{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero>div:first-child>:nth-child(2){animation-delay:.08s}
+  .hero>div:first-child>:nth-child(3){animation-delay:.16s}
+  .hero>div:first-child>:nth-child(4){animation-delay:.24s}
+  .phone{animation:up .9s .2s cubic-bezier(.2,.7,.2,1) both,glow 6s 1.2s ease-in-out infinite}
+  .nope{animation:up .8s .35s cubic-bezier(.2,.7,.2,1) both}
+  @supports (animation-timeline:view()){
+    .bar{display:block;animation:draw linear both;animation-timeline:scroll(root)}
+    section::before{animation:draw linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    section h2,section .sub,.steps li,.feat li,.shots img,.tabs,.honest,.faq,.get .card,.vs .card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 20%}
+    .steps li:nth-child(2),.shots img:nth-child(2),.get .card:nth-child(2){animation-range:entry 30% cover 26%}
+    .steps li:nth-child(3){animation-range:entry 60% cover 32%}
+    .vs .card:first-child{animation-name:fromL}
+    .vs .card.on{animation-name:fromR;animation-range:entry 20% cover 26%}
+  }
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
+<div class="bar" aria-hidden="true"></div>
 
 <div class="wrap">
 <header class="top">
   <a class="brand" href="#" aria-label="Gryt Finance">
-    <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20A11 11 0 0 1 23 20Z" fill="#4d94f0"/><path d="M8.5 20A3.5 3.5 0 0 1 15.5 20Z" fill="#070d1a"/><path d="M0 20H24" stroke="#4d94f0" stroke-width="2"/></svg>
+    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 20A11 11 0 0 1 23 20Z" fill="#4d94f0"/><path d="M8.5 20A3.5 3.5 0 0 1 15.5 20Z" fill="#070d1a"/><path d="M0 20H24" stroke="#4d94f0" stroke-width="2"/></svg>
     <span class="wordmark">GRYT <small>finance</small></span>
   </a>
   <nav aria-label="Innehåll">
+    <a href="#excel">Varför Gryt</a>
     <a href="#sa-fungerar-det">Så fungerar det</a>
     <a href="#kontrollera">Kontrollera själv</a>
     <a href="#fragor">Frågor</a>
-    <a href="#hamta">Hämta</a>
   </nav>
+  <a class="btn primary" href="#hamta">Hämta</a>
 </header>
 
 <main>
@@ -134,10 +196,16 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
   <div class="phone"><img src="bilder/skarm-1-oversikt.png" width="1080" height="2400" alt="Gryts översikt: månadens inkomster, utgifter och mål per kategori, med påhittad provdata."></div>
 </div>
 
-<section aria-labelledby="h-excel">
+<ul class="nope" aria-label="Tre saker Gryt inte har">
+  <li><b>Ingen server</b>Din data ligger på din enhet och ingen annanstans.</li>
+  <li><b>Inget konto</b>Ingen registrering. Lösenordet känner bara du till.</li>
+  <li><b>Ingen bankinloggning</b>Du hämtar själv filen från banken och öppnar den i Gryt.</li>
+</ul>
+
+<section id="excel" class="band" aria-labelledby="h-excel">
   <h2 id="h-excel">Trött på Excel-mallen?</h2>
   <p class="sub">Ett kalkylark är privat, men du gör allt arbete själv. Gryt är lika privat och gör jobbet åt dig.</p>
-  <div class="check">
+  <div class="check vs">
     <div class="card">
       <h3>Med en Excel-mall</h3>
       <ul>
@@ -161,37 +229,24 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
   </div>
 </section>
 
-<section aria-labelledby="h-lofte">
-  <h2 id="h-lofte">Tre saker Gryt inte har</h2>
-  <p class="sub">De flesta budgetappar kopplar upp sig mot din bank och sparar din ekonomi på sina servrar. Gryt är byggd tvärtom.</p>
-  <div class="three">
-    <div class="card"><div class="num">01</div><h3>Ingen server</h3><p>Det finns ingenstans att skicka din data. Den ligger i appen på din enhet och ingen annanstans.</p></div>
-    <div class="card"><div class="num">02</div><h3>Inget konto</h3><p>Du registrerar dig inte och lämnar ingen e-postadress. Du väljer ett lösenord, och det känner bara du till.</p></div>
-    <div class="card"><div class="num">03</div><h3>Ingen bankinloggning</h3><p>Gryt loggar aldrig in på din bank. Du laddar själv ner en fil med transaktioner och öppnar den i Gryt.</p></div>
-  </div>
-</section>
-
 <section id="sa-fungerar-det" aria-labelledby="h-hur">
   <h2 id="h-hur">En minut i månaden</h2>
   <p class="sub">Du gör samma sak en gång i månaden. Resten sköter Gryt.</p>
   <ol class="steps">
-    <li><b>Ladda ner filen</b>Logga in på din bank som vanligt och ladda ner månadens transaktioner som en CSV-fil.</li>
-    <li><b>Öppna den i Gryt</b>Gryt sorterar transaktionerna i kategorier och kommer ihåg dina val till nästa gång.</li>
-    <li><b>Se hur det går</b>Mål per kategori, abonnemang, året i sammandrag. Radera sedan bankfilen.</li>
+    <li><b>Ladda ner filen</b>Hämta månadens transaktioner som CSV-fil från din bank.</li>
+    <li><b>Öppna den i Gryt</b>Köpen sorteras i kategorier, och Gryt minns dina val.</li>
+    <li><b>Se hur det går</b>Mål, abonnemang och året i sammandrag. Radera sedan bankfilen.</li>
   </ol>
-</section>
-
-<section aria-labelledby="h-vad">
   <div class="split">
     <div>
-      <h2 id="h-vad">Det här får du</h2>
-      <ul class="list">
-        <li><b>Mål per kategori.</b> Se direkt var månaden gick över, och med hur mycket.</li>
-        <li><b>Abonnemang.</b> Gryt hittar återkommande dragningar och visar vad de kostar per år.</li>
-        <li><b>Hela året.</b> Alla månader bredvid varandra, kategori för kategori.</li>
-        <li><b>Flyttar mellan egna konton</b> räknas inte som utgifter.</li>
-        <li><b>Lån och förmögenhet.</b> Vad räntan kostar och i vilken takt skulden minskar.</li>
-        <li><b>Krypterad säkerhetskopia</b> som du själv sparar, och kan flytta mellan dator och telefon.</li>
+      <h3>Det här får du</h3>
+      <ul class="feat">
+        <li><b>Mål per kategori</b>Se var månaden gick över, och med hur mycket.</li>
+        <li><b>Abonnemang</b>Återkommande dragningar och vad de kostar per år.</li>
+        <li><b>Hela året</b>Alla månader bredvid varandra, kategori för kategori.</li>
+        <li><b>Egna konton</b>Flyttar mellan dina konton räknas inte som utgifter.</li>
+        <li><b>Lån och förmögenhet</b>Vad räntan kostar och hur skulden minskar.</li>
+        <li><b>Säkerhetskopia</b>Krypterad, sparas av dig och flyttas mellan dator och telefon.</li>
       </ul>
     </div>
     <div class="shots">
@@ -201,21 +256,13 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
   </div>
 </section>
 
-<section id="kontrollera" aria-labelledby="h-kontroll">
+<section id="kontrollera" class="band" aria-labelledby="h-kontroll">
   <h2 id="h-kontroll">Du behöver inte lita på oss</h2>
   <p class="sub">Vi säger att inget lämnar din enhet. Det går att kontrollera på ungefär en minut.</p>
-  <div class="check">
-    <div class="card">
-      <h3>På Android</h3>
-      <p>Appen saknar internetbehörighet. Utan den släpper Android inte ut någon trafik från appen, vad appen än skulle försöka.</p>
-      <ol>
-        <li>Öppna Inställningar, gå till Appar och välj Gryt Finance.</li>
-        <li>Öppna Behörigheter och välj Alla behörigheter.</li>
-        <li>Raden om nätverksåtkomst finns inte. Jämför med din bankapp.</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>På datorn</h3>
+  <div class="tabs">
+    <input type="radio" name="var" id="t-dator" checked><label for="t-dator">På datorn</label>
+    <input type="radio" name="var" id="t-android"><label for="t-android">På Android</label>
+    <div class="card pane dator">
       <p>Gryt är en enda fil som du öppnar i webbläsaren. Den innehåller ingen nätverkskod, och en säkerhetsregel i filen stoppar hämtningar till internet.</p>
       <ol>
         <li>Koppla ner datorn från internet.</li>
@@ -223,34 +270,43 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
         <li>Den som vill kan läsa hela filen: den är inte förvrängd.</li>
       </ol>
     </div>
+    <div class="card pane android">
+      <p>Appen saknar internetbehörighet. Utan den släpper Android inte ut någon trafik från appen, vad appen än skulle försöka.</p>
+      <ol>
+        <li>Öppna Inställningar, gå till Appar och välj Gryt Finance.</li>
+        <li>Öppna Behörigheter och välj Alla behörigheter.</li>
+        <li>Raden om nätverksåtkomst finns inte. Jämför med din bankapp.</li>
+      </ol>
+    </div>
   </div>
 </section>
 
-<section aria-labelledby="h-arligt">
-  <div class="honest">
-    <h2 id="h-arligt">Det här är inte klart än</h2>
-    <p class="sub" style="margin-bottom:0">En app som ber om förtroende ska säga vad som saknas.</p>
-    <ul>
-      <li><b>Koden är inte öppen än.</b> Vi vill öppna den när licens och betalmodell är bestämda.</li>
-      <li><b>Ingen utomstående har granskat appen.</b> Kontrollerna här ovan visar att appen inte når nätet. Vad den gör med datan på enheten får du än så länge lita på oss om.</li>
-      <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen.</li>
-      <li><b>iPhone finns inte än.</b> Den är under arbete.</li>
-      <li><b>Glömmer du både lösenord och återställningskod går datan inte att få tillbaka.</b> Det finns ingen server som kan återställa något.</li>
-    </ul>
+<section id="fragor" aria-label="Det som inte är klart, och vanliga frågor">
+  <div class="duo">
+    <div class="honest">
+      <h2 id="h-arligt">Det här är inte klart än</h2>
+      <p class="sub" style="margin-bottom:0">En app som ber om förtroende ska säga vad som saknas.</p>
+      <ul>
+        <li><b>Koden är inte öppen än.</b> Vi vill öppna den när licens och betalmodell är bestämda.</li>
+        <li><b>Ingen utomstående har granskat appen.</b> Kontrollerna här ovan visar att appen inte når nätet. Vad den gör med datan på enheten får du än så länge lita på oss om.</li>
+        <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen.</li>
+        <li><b>iPhone finns inte än.</b> Den är under arbete.</li>
+        <li><b>Glömmer du både lösenord och återställningskod går datan inte att få tillbaka.</b> Det finns ingen server som kan återställa något.</li>
+      </ul>
+    </div>
+    <div class="faq">
+      <h2 id="h-fragor">Vanliga frågor</h2>
+      <details name="faq"><summary>Var finns min data?</summary><p>Bara i appen på din telefon, eller i webbläsaren på din dator om du använder datorversionen. Den är krypterad med ditt lösenord.</p></details>
+      <details name="faq"><summary>Samlar ni in statistik?</summary><p>Nej. Appen skickar ingenting, så vi vet inte ens om du öppnar den. Den här webbsidan har heller ingen statistik och inga spårare.</p></details>
+      <details name="faq"><summary>Kan jag använda både dator och telefon?</summary><p>Ja, men du flyttar datan själv. Spara en krypterad säkerhetskopia på den ena enheten och läs in den på den andra. Ingenting synkas, eftersom det skulle kräva en server.</p></details>
+      <details name="faq"><summary>Vad händer om jag glömmer lösenordet?</summary><p>När du väljer lösenord får du en återställningskod. Med den kommer du in och kan välja ett nytt. Tappar du båda går datan inte att få tillbaka.</p></details>
+      <details name="faq"><summary>Varför loggar inte appen in på banken åt mig?</summary><p>För att det kräver att ett företag till får löpande åtkomst till dina konton. Gryt ser bara de filer du själv väljer att öppna.</p></details>
+      <details name="faq"><summary>Vad kostar det?</summary><p>Gryt är gratis under betan. Betalmodellen är inte bestämd.</p></details>
+    </div>
   </div>
 </section>
 
-<section id="fragor" aria-labelledby="h-fragor">
-  <h2 id="h-fragor">Vanliga frågor</h2>
-  <details><summary>Var finns min data?</summary><p>Bara i appen på din telefon, eller i webbläsaren på din dator om du använder datorversionen. Den är krypterad med ditt lösenord.</p></details>
-  <details><summary>Samlar ni in statistik?</summary><p>Nej. Appen skickar ingenting, så vi vet inte ens om du öppnar den. Den här webbsidan har heller ingen statistik och inga spårare.</p></details>
-  <details><summary>Kan jag använda både dator och telefon?</summary><p>Ja, men du flyttar datan själv. Spara en krypterad säkerhetskopia på den ena enheten och läs in den på den andra. Ingenting synkas, eftersom det skulle kräva en server.</p></details>
-  <details><summary>Vad händer om jag glömmer lösenordet?</summary><p>När du väljer lösenord får du en återställningskod. Med den kommer du in och kan välja ett nytt. Tappar du båda går datan inte att få tillbaka.</p></details>
-  <details><summary>Varför loggar inte appen in på banken åt mig?</summary><p>För att det kräver att ett företag till får löpande åtkomst till dina konton. Gryt ser bara de filer du själv väljer att öppna.</p></details>
-  <details><summary>Vad kostar det?</summary><p>Gryt är gratis under betan. Betalmodellen är inte bestämd.</p></details>
-</section>
-
-<section id="hamta" aria-labelledby="h-hamta">
+<section id="hamta" class="band" aria-labelledby="h-hamta">
   <h2 id="h-hamta">Hämta Gryt</h2>
   <p class="sub">Välj dator eller telefon. Det är samma app, och du kan flytta din data mellan dem.</p>
   <div class="get">
@@ -259,7 +315,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
       <p>En enda fil för Windows, Mac och Linux. Ladda ner den, dubbelklicka och välj ett lösenord. Ingen installation.</p>
       <!--HAMTA--><a class="btn primary" href="hamta/Gryt.html" download="Gryt.html">Ladda ner Gryt 0.1.8 beta</a>
       <div class="sum">Gryt.html · 259 kB · SHA-256:<br>69ff94a692031c7625130b0040e7d25b01e5c772df618a8f35da2110b58cad76</div><!--/HAMTA-->
-      <p style="font-size:14px">Kontrollsumman visar att filen är orörd. I Windows: öppna PowerShell och skriv <code>Get-FileHash Gryt.html</code>. På Mac och Linux: <code>shasum -a 256 Gryt.html</code>. Raden ska vara densamma som här ovan. Stora eller små bokstäver spelar ingen roll.</p>
+      <details><summary>Så kontrollerar du att filen är orörd</summary><p style="font-size:14px">I Windows: öppna PowerShell och skriv <code>Get-FileHash Gryt.html</code>. På Mac och Linux: <code>shasum -a 256 Gryt.html</code>. Raden ska vara densamma som kontrollsumman här ovan. Stora eller små bokstäver spelar ingen roll.</p></details>
     </div>
     <div class="card">
       <h3>Android</h3>
@@ -271,7 +327,6 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
 </section>
 </main>
 </div>
-
 <footer>
   <div class="wrap">
     <div class="row">
