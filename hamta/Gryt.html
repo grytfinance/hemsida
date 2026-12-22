@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uoF36/qpHqUA+d1jZGcSQjYHyos9KgYfmq0hjSZxXqY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XNRMvfACksHmRAlAOOBk4stG/5dWoq6sXgUxZBY8cZk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -352,7 +352,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.22 beta';
+const VERSION = '0.1.23 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -565,6 +565,7 @@ function ensure(s){
   if (!s.learned || typeof s.learned !== 'object' || Array.isArray(s.learned)) s.learned = {};
   if (!s.swishNames || typeof s.swishNames !== 'object' || Array.isArray(s.swishNames)) s.swishNames = {};
   if (!Array.isArray(s.importLog)) s.importLog = [];
+  s.maps = cleanMaps(s.maps);
   if (!Array.isArray(s.errors)) s.errors = [];
   if (!Array.isArray(s.loans)) s.loans = [];
   if (!Array.isArray(s.assets)) s.assets = [];
@@ -1069,9 +1070,9 @@ function parseCSV(text, d){
   if (f !== '' || row.length) { row.push(f); rows.push(row); }
   return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ''));
 }
-const DATE_KW = ['transaktionsdag','transaktionsdatum','bokföringsdag','bokföringsdatum','bokförd','datum','date'];
+const DATE_KW = ['transaktionsdag','transaktionsdatum','bokföringsdag','bokföringsdatum','bokförd','datum','date','köpdag','affärsdag','valutadag'];
 const AMT_KW  = ['belopp','amount','summa'];
-const TEXT_KW = ['beskrivning','text/mottagare','rubrik','text','mottagare','namn','meddelande','specifikation','referens','description'];
+const TEXT_KW = ['beskrivning','text/mottagare','rubrik','text','mottagare','namn','meddelande','specifikation','referens','description','transaktion','motpart','betalningsmottagare','avsändare','detaljer','köpställe','inköpsställe','händelse','merchant','payee','details','narrative','memo'];
 function findCols(header, kws, exclude=[]){
   const h = header.map(norm), out = [];
   for (const k of kws) h.forEach((x,i) => { if (x === k && !out.includes(i)) out.push(i); });
@@ -1089,12 +1090,81 @@ function detect(rows){
     }
     if (d !== undefined && a !== undefined) {
       const used = x => x !== d && x !== a && x !== o;
-      const texts = findCols(rows[i], TEXT_KW, ['datum','dag']).filter(used);
+      const texts = findCols(rows[i], TEXT_KW, ['datum','dag','typ']).filter(used);
+      if (!texts.length) { const t = textCol(rows.slice(i + 1, i + 301), used); if (t >= 0) texts.push(t); }   // ingen känd textrubrik: ta kolumnen med mest text
       const bal = findCols(rows[i], ['bokfört saldo','saldo','balance'], ['valuta']).filter(used)[0];
       return {header:i, date:d, amount:a, ...(o === undefined ? {} : {amountOut:o}), texts, bal: bal === undefined ? -1 : bal};
     }
   }
   return null;
+}
+/* ---------- Okända rubriker eller ingen rubrikrad: kolumnerna väljs efter innehållet ----------
+   Datum: kolumnen där nästan alla celler är datum. Belopp: en talkolumn som inte är löpnummer, kontonummer eller konstant.
+   Finns flera talkolumner avgör saldot: skillnaden mellan två raders saldo är beloppet. Går det inte att avgöra får användaren välja. */
+// Hela cellen ska vara ett datum, med eller utan klockslag. Annars räknas en hel rad i fel skiljetecken som ett datum.
+const dateLike = c => { c = String(c ?? '').trim(); if (!/^[\d\-\/.]{6,10}([ T]\d{1,2}[:.]\d{2}([:.]\d{2})?(\.\d+)?Z?)?$/.test(c)) return false; const d = anyDate(c); return !!d && d >= '1990' && d < '2100'; };
+const numLike = c => c !== '' && /\d/.test(c) && !dateLike(c) && !Number.isNaN(parseAmount(c));
+const rowPattern = r => (r || []).map(c => c === '' ? '-' : dateLike(c) ? 'D' : numLike(c) ? 'N' : 'T').join('');
+function textCol(body, used){
+  const n = Math.max(0, ...body.map(r => r.length)); let best = -1, score = 0;
+  for (let j = 0; j < n; j++) {
+    if (!used(j)) continue;
+    const cells = body.map(r => r[j] ?? '').filter(c => c !== '' && /[a-zåäö]/i.test(c) && !dateLike(c) && !numLike(c));
+    const distinct = new Set(cells).size;
+    if (cells.length >= body.length * 0.5 && distinct > score) { best = j; score = distinct; }
+  }
+  return best;
+}
+function guess(rows){
+  const start = rows.slice(0, 40).findIndex(r => r.some(dateLike) && r.some(numLike));
+  if (start < 0) return null;
+  const body = rows.slice(start, start + 300).filter(r => r.some(dateLike)), tot = body.length, n = Math.max(...body.map(r => r.length));
+  const col = j => body.map(r => r[j] ?? '');
+  let date = -1; const nums = [];
+  for (let j = 0; j < n; j++) {
+    const c = col(j);
+    if (date < 0 && c.filter(dateLike).length >= tot * 0.8) { date = j; continue; }
+    const v = c.filter(numLike); if (v.length < tot * 0.8) continue;
+    const val = v.map(parseAmount), dec = v.some(x => /[.,]\d{1,2}\D*$/.test(x));
+    if (tot >= 3 && new Set(val).size === 1) continue;                                              // konstant, som clearingnummer eller en avgift på 0
+    if (!dec && val.every(x => Math.abs(x) >= 1e6)) continue;                                        // kontonummer, verifikationsnummer
+    if (!dec && tot >= 3 && val.every((x, k) => k === 0 || Math.abs(x - val[k - 1]) === 1)) continue;   // löpnummer
+    nums.push(j);
+  }
+  if (date < 0 || !nums.length) return null;
+  let amount = -1, bal = -1;
+  if (nums.length === 1) amount = nums[0];
+  else {
+    const A = Object.fromEntries(nums.map(j => [j, col(j).map(parseAmount)]));
+    for (const a of nums) for (const b of nums) {
+      if (a === b || amount >= 0 || tot < 3) continue;
+      let ok = 0; for (let k = 0; k + 1 < tot; k++) { const d = Math.abs(A[b][k] - A[b][k + 1]); if (Math.abs(d - Math.abs(A[a][k])) < 0.006 || Math.abs(d - Math.abs(A[a][k + 1])) < 0.006) ok++; }
+      if (ok >= (tot - 1) * 0.8) { amount = a; bal = b; }
+    }
+    if (amount < 0) { const neg = nums.filter(j => A[j].some(x => x < 0)); if (neg.length === 1) amount = neg[0]; }
+  }
+  if (amount < 0) return null;
+  const t = textCol(body, j => j !== date && j !== amount && j !== bal), h = rows[start - 1];
+  const header = h && h.length >= 2 && !h.some(c => dateLike(c) || numLike(c)) ? start - 1 : -1;
+  return {header, date, amount, texts: t >= 0 ? [t] : [], bal, guessed: true};
+}
+/* Kolumnval som användaren gjort för hand, eller vänt tecken på, sparas per uppställning (rubrikraden, eller radens mönster
+   om filen saknar rubriker). Nästa fil med samma uppställning läses då in utan frågor. Bara rubriker sparas, aldrig innehåll. */
+const sigOf = (rows, map) => map.header >= 0 ? 'h:' + (rows[map.header] || []).map(norm).join('|').slice(0, 400) : 'n:' + rowPattern(rows[0]);
+function recall(rows){
+  const maps = unlocked() && S.maps || {};
+  if (!rows.length || !Object.keys(maps).length) return null;
+  const use = (m, header) => ({header, date: m.date, amount: m.amount, ...(m.amountOut >= 0 ? {amountOut: m.amountOut} : {}), texts: [...m.texts], bal: m.bal, ...(m.flip ? {flip: true} : {}), recalled: true});
+  for (let i = 0; i < Math.min(40, rows.length); i++) { const m = maps['h:' + rows[i].map(norm).join('|').slice(0, 400)]; if (m) return use(m, i); }
+  const m = maps['n:' + rowPattern(rows[0])]; return m ? use(m, -1) : null;
+}
+function cleanMaps(x){
+  const out = {}, int = (v, lo) => Number.isInteger(v) && v >= lo && v < 200 ? v : -1;
+  for (const [k, m] of Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {}).slice(-30)) {
+    if (!/^[hn]:/.test(k) || k.length > 402 || !m || typeof m !== 'object' || int(m.date, 0) < 0 || int(m.amount, 0) < 0) continue;
+    out[k] = {date: m.date, amount: m.amount, amountOut: int(m.amountOut, 0), texts: (Array.isArray(m.texts) ? m.texts : []).filter(v => int(v, 0) >= 0).slice(0, 5), bal: int(m.bal, 0), ...(m.flip ? {flip: true} : {})};
+  }
+  return out;
 }
 // Äldre "Excel-filer" från banker är ofta en HTML-tabell. Den läses utan att något i den körs eller hämtas.
 function htmlRows(text){
@@ -1104,15 +1174,17 @@ function htmlRows(text){
 function readFileText(text){
   let best = null;
   if (/<table[\s>]/i.test(text.slice(0, 20000))) {
-    const rows = htmlRows(text), det = detect(rows);
+    const rows = htmlRows(text), det = recall(rows) || detect(rows) || guess(rows);
     if (rows.length) return {rows, map: det || {header:0, date:-1, amount:-1, texts:[]}};
   }
   for (const d of [';', ',', '\t']) {
-    const rows = parseCSV(text, d), det = detect(rows);
+    const rows = parseCSV(text, d), det = recall(rows) || detect(rows);
     if (det) return {rows, map:det};
     const width = rows.slice(0,30).filter(r => r.length >= 3).length;
     if (!best || width > best.width) best = {rows, width};
   }
+  // Tabb före komma: en tabbfil med svenska decimalkomman ser annars ut som en kommafil med två kolumner.
+  for (const d of [';', '\t', ',']) { const rows = parseCSV(text, d), g = guess(rows); if (g) return {rows, map:g}; }
   // Okänt format. Har första raden ett datum är den en transaktion, och då saknar filen rubrikrad.
   const d0 = (best.rows[0] || []).findIndex(c => anyDate(c));
   return {rows: best.rows, map: {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]}};
@@ -1166,6 +1238,7 @@ function buildTx(item){
       amount = Number.isNaN(amount) && Number.isNaN(ut) ? NaN : (Number.isNaN(amount) ? 0 : Math.abs(amount)) - (Number.isNaN(ut) ? 0 : Math.abs(ut));
     }
     if (!date || Number.isNaN(amount)) { bad++; continue; }
+    if (map.flip) amount = -amount || 0;   // kortfakturor där köp står som plus
     let text = ''; for (const i of map.texts) if (r[i]) { text = r[i]; break; }
     // En andra textkolumn som säger något annat (t.ex. Swedbanks Referens med Swish-meddelandet) sparas som meddelande.
     let note = ''; const nt = norm(text);
@@ -1365,7 +1438,7 @@ async function handleFiles(files){
         rows = xls ? readXls(buf) : await readXlsx(buf);
         if (!rows.length) throw new Error('tomt blad');
         const d0 = rows[0].findIndex(c => anyDate(c));
-        map = detect(rows) || {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]};
+        map = recall(rows) || detect(rows) || guess(rows) || {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]};
       } catch(e) {
         alert(xls ? `${f.name} gick inte att läsa. Filen är lösenordsskyddad, trasig eller sparad i ett mycket gammalt Excel-format. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den utan lösenord.`
           : `${f.name} gick inte att läsa som Excel-fil. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den som CSV.`); continue;
@@ -1540,6 +1613,10 @@ function viewImport(){
     <p>Period <b>${esc(dates[0])} – ${esc(dates[dates.length-1])}</b>. <b>${fresh.length}</b> nya transaktioner
     ${out.length - fresh.length ? `(${out.length - fresh.length} redan importerade hoppas över)` : ''}${bad ? `, ${bad} rader utan datum/belopp ignoreras` : ''}.</p>
     <p class="muted small">Insättningar ${kr(inc)} · Uttag ${kr(exp)}${mdy ? ' · Datumen i filen står med månaden först och är lästa så. Kontrollera att perioden stämmer.' : ''}</p>
+    ${it.map.recalled ? '<p class="notice small">Kolumnerna är valda som förra gången du läste in en fil med samma uppställning.</p>'
+      : it.map.guessed ? '<p class="notice small">Rubrikerna i filen kändes inte igen, så kolumnerna är valda efter innehållet. Kontrollera att datum, text och belopp stämmer nedan.</p>' : ''}
+    ${it.map.flip ? '<p class="notice small">Plus och minus är vända: det som står som plus i filen räknas som utgifter. <button class="link" data-act="flip">Ångra</button></p>'
+      : out.length >= 5 && out.filter(t => t.amount > 0).length >= out.length * 0.7 ? '<p class="notice small">Nästan alla belopp i filen är plus. Är det en kortfaktura där köpen står som plus? <button class="link" data-act="flip">Vänd plus och minus</button></p>' : ''}
     <div class="preview"><table><tr><th>Datum</th><th>Text</th><th class="num">Belopp</th></tr>
       ${fresh.slice(0,8).map(t => `<tr><td>${esc(t.date)}</td><td class="tx-text">${txLabel(t)}</td><td class="num">${kr2(t.amount)}</td></tr>`).join('')}
       ${fresh.length > 8 ? `<tr><td colspan="3" class="muted">… och ${fresh.length-8} till</td></tr>` : ''}</table></div>
@@ -3052,6 +3129,7 @@ function restoreBackup(s){
     s.autoLock = [5,15,30,60].includes(+s.autoLock) ? +s.autoLock : 15;
     s.subIgnore = Object.fromEntries(Object.keys(s.subIgnore && typeof s.subIgnore === 'object' ? s.subIgnore : {}).slice(0, 1000).map(k => [String(k).slice(0,60), true]));
     s.reminderDay = Math.min(28, Math.max(0, +s.reminderDay || 0)) || undefined;
+    s.maps = cleanMaps(s.maps);
     s.lastBackup = /^\d{4}-\d{2}-\d{2}$/.test(s.lastBackup) ? s.lastBackup : undefined;
     if (s.dash) { const keep = S; S = s; s.dash = dashLayout(); S = keep; }   // bara kända kort, inget annat
     s.welcomed = true;
@@ -3240,6 +3318,7 @@ app.addEventListener('click', async e => {
     case 'bioon': return SHELL.bioEnable(b64(await crypto.subtle.exportKey('raw', DEK)));
     case 'biooff': bioOff(); ui.flash = 'Snabb upplåsning är avstängd. Gryt låses nu bara upp med lösenordet.'; return render();
     case 'remap': it.editing = true; return render();
+    case 'flip': if (it.map.flip) delete it.map.flip; else it.map.flip = true; it.flipped = true; return render();
     case 'mapdone': it.editing = false; return render();
     case 'commit': {
       const account = ($('#acct').value || it.account).trim().slice(0,60);
@@ -3258,10 +3337,16 @@ app.addEventListener('click', async e => {
         for (const [ym, b] of Object.entries(best)) m[ym] = b.bal;
         S.balances[account] = cleanBalances({x:m}).x || {};
       }
+      // Kom ihåg uppställningen om kolumnerna valdes för hand eller tecknen vändes, så att nästa fil går av sig själv.
+      if (it.manual || it.flipped) {
+        const m = it.map; S.maps = S.maps || {}; const k = sigOf(it.rows, m); delete S.maps[k];
+        S.maps[k] = {date: m.date, amount: m.amount, amountOut: m.amountOut ?? -1, texts: m.texts.slice(0, 5), bal: m.bal ?? -1, ...(m.flip ? {flip: true} : {})};
+        S.maps = cleanMaps(S.maps);
+      }
       // Anonym logg för feedbackrapporten: bara datum, antal och kolumnrubriker – inga belopp, texter eller kontonamn.
       S.importLog.push({at:new Date().toISOString().slice(0,10), rows:buildTx(it).out.length, added:fresh.length,
         // Siffror byts mot #, och en rad som ser ut som en transaktion loggas inte alls (se logHeaders).
-        ...logHeaders(it), auto:!it.manual, bank:ui.bank || ''});
+        ...logHeaders(it), auto:!it.manual, ...(it.map.guessed && !it.manual ? {how:'innehåll'} : it.map.recalled && !it.manual ? {how:'minne'} : {}), bank:ui.bank || ''});
       if (S.importLog.length > 200) S.importLog.splice(0, S.importLog.length - 200);
       save(); (ui.doneFiles = ui.doneFiles || []).push(it.name); ui.queue.shift();
       if (!ui.queue.length) {
@@ -3559,7 +3644,7 @@ app.addEventListener('change', async e => {
     const it = ui.queue[0], v = +t.value;
     it.manual = true;
     if (t.dataset.map === 'header') {
-      if (v < 0) it.map = {header:-1, date:(it.rows[0] || []).findIndex(c => anyDate(c)), amount:-1, texts:[]};
+      if (v < 0) it.map = {header:-1, date:(it.rows[0] || []).findIndex(c => anyDate(c)), amount:-1, texts:[], ...(it.map.flip ? {flip:true} : {})};
       else { const det = detect(it.rows.slice(v)); it.map = det ? {...det, header: v + det.header} : {header:v, date:-1, amount:-1, texts:[]}; }
     }
     else if (t.dataset.map === 'text') it.map.texts = v >= 0 ? [v] : [];
