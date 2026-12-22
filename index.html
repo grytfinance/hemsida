@@ -72,7 +72,9 @@ ul.list li::before{content:"";position:absolute;left:4px;top:21px;width:10px;hei
 ul.list b{font-family:var(--f-display)}
 
 .check{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.check ol{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:16px}
+.check ol,.check ul{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:16px}
+.card.on{border-color:var(--accent)}
+.card.on li{color:var(--ink)}
 .check li{margin:6px 0}
 
 .honest{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:28px}
@@ -131,6 +133,33 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
   </div>
   <div class="phone"><img src="bilder/skarm-1-oversikt.png" width="1080" height="2400" alt="Gryts översikt: månadens inkomster, utgifter och mål per kategori, med påhittad provdata."></div>
 </div>
+
+<section aria-labelledby="h-excel">
+  <h2 id="h-excel">Trött på Excel-mallen?</h2>
+  <p class="sub">Ett kalkylark är privat, men du gör allt arbete själv. Gryt är lika privat och gör jobbet åt dig.</p>
+  <div class="check">
+    <div class="card">
+      <h3>Med en Excel-mall</h3>
+      <ul>
+        <li>Du skriver eller klistrar in varje köp.</li>
+        <li>Du sorterar varje rad själv, varje månad.</li>
+        <li>Formler och summor håller du ordning på själv.</li>
+        <li>Abonnemang du glömt bort syns inte förrän du letar.</li>
+        <li>Efter några månader orkar du inte längre.</li>
+      </ul>
+    </div>
+    <div class="card on">
+      <h3>Med Gryt</h3>
+      <ul>
+        <li>Du öppnar bankens fil. Inget att skriva in.</li>
+        <li>Gryt sorterar köpen och minns dina val till nästa månad.</li>
+        <li>Summor, mål och årsöversikt räknas ut åt dig.</li>
+        <li>Abonnemang och prishöjningar hittas automatiskt.</li>
+        <li>Det tar ungefär en minut i månaden.</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <section aria-labelledby="h-lofte">
   <h2 id="h-lofte">Tre saker Gryt inte har</h2>
