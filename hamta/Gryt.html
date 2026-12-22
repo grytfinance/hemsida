@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VgZA9Jg/kDY3v35I3OOlVD6cODq71twgbbs8eIGTG0A='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z3K5HJikRl+YlUlJLAaxOnRoLe0FwnUGNlpQbdmZ+Zo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -332,7 +332,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.9 beta';
+const VERSION = '0.1.10 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -1028,6 +1028,9 @@ const stHtml = s => s ? `<span class="st st-${s.k}"><span class="ic">${s.icon}</
 
 /* ---------- CSV-inläsning ---------- */
 function decode(buf){
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);   // Excel "Unicode-text"
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
   try { return new TextDecoder('utf-8',{fatal:true}).decode(buf); }
   catch(e){ return new TextDecoder('windows-1252').decode(buf); }   // äldre bankexporter
 }
@@ -1056,17 +1059,33 @@ function findCols(header, kws, exclude=[]){
 }
 function detect(rows){
   for (let i = 0; i < Math.min(40, rows.length); i++) {
-    const d = findCols(rows[i], DATE_KW)[0], a = findCols(rows[i], AMT_KW, ['saldo','valuta'])[0];
+    // Belopp och datum måste vara olika kolumner. Annars godtas fel skiljetecken, där hela rubrikraden är en enda cell.
+    const d = findCols(rows[i], DATE_KW)[0]; let a = findCols(rows[i], AMT_KW, ['saldo','valuta']).filter(x => x !== d)[0], o;
+    if (d !== undefined && a === undefined) {   // insättning och uttag i var sin kolumn
+      const h = rows[i].map(norm), one = (kws, exact) => { const c = findCols(rows[i], kws, ['saldo','datum']).filter(x => x !== d)[0]; return c !== undefined ? c : h.findIndex((x, j) => j !== d && exact.includes(x)); };
+      const ci = one(['insättning','kredit','credit'], ['in']), co = one(['uttag','debet','debit'], ['ut']);
+      if (ci >= 0 && co >= 0 && ci !== co) { a = ci; o = co; }
+    }
     if (d !== undefined && a !== undefined) {
-      const texts = findCols(rows[i], TEXT_KW, ['datum','dag']).filter(x => x !== d && x !== a);
-      const bal = findCols(rows[i], ['bokfört saldo','saldo','balance'], ['valuta']).filter(x => x !== d && x !== a)[0];
-      return {header:i, date:d, amount:a, texts, bal: bal === undefined ? -1 : bal};
+      const used = x => x !== d && x !== a && x !== o;
+      const texts = findCols(rows[i], TEXT_KW, ['datum','dag']).filter(used);
+      const bal = findCols(rows[i], ['bokfört saldo','saldo','balance'], ['valuta']).filter(used)[0];
+      return {header:i, date:d, amount:a, ...(o === undefined ? {} : {amountOut:o}), texts, bal: bal === undefined ? -1 : bal};
     }
   }
   return null;
 }
+// Äldre "Excel-filer" från banker är ofta en HTML-tabell. Den läses utan att något i den körs eller hämtas.
+function htmlRows(text){
+  const doc = new DOMParser().parseFromString(text, 'text/html');
+  return [...doc.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(c => c.textContent.replace(/\s+/g, ' ').trim())).filter(r => r.some(x => x !== ''));
+}
 function readFileText(text){
   let best = null;
+  if (/<table[\s>]/i.test(text.slice(0, 20000))) {
+    const rows = htmlRows(text), det = detect(rows);
+    if (rows.length) return {rows, map: det || {header:0, date:-1, amount:-1, texts:[]}};
+  }
   for (const d of [';', ',', '\t']) {
     const rows = parseCSV(text, d), det = detect(rows);
     if (det) return {rows, map:det};
@@ -1091,6 +1110,7 @@ function logHeaders(it){
 function parseAmount(s){
   let t = String(s ?? '').replace(/[\s  ]/g,'').replace(/kr|sek/gi,'').replace(/−/g,'-');
   if (!t) return NaN;
+  t = t.replace(/^(\d[\d.,]*)-$/, '-$1');   // minustecknet sist, som i en del äldre exporter
   if (/^[+-]?[\d.]*,\d+$/.test(t)) t = t.replace(/\./g,'').replace(',','.');
   else if (/^[+-]?[\d,]*\.\d+$/.test(t)) t = t.replace(/,/g,'');
   else t = t.replace(',','.');
@@ -1108,7 +1128,11 @@ function buildTx(item){
   const {rows, map} = item, out = []; let bad = 0;
   if (map.date < 0 || map.amount < 0) return {out, bad:0};
   for (const r of rows.slice(map.header+1)) {
-    const date = parseDate(r[map.date]), amount = parseAmount(r[map.amount]);
+    const date = parseDate(r[map.date]); let amount = parseAmount(r[map.amount]);
+    if (map.amountOut >= 0) {   // insättning i en kolumn och uttag i en annan: uttaget räknas alltid som minus
+      const ut = parseAmount(r[map.amountOut]);
+      amount = Number.isNaN(amount) && Number.isNaN(ut) ? NaN : (Number.isNaN(amount) ? 0 : Math.abs(amount)) - (Number.isNaN(ut) ? 0 : Math.abs(ut));
+    }
     if (!date || Number.isNaN(amount)) { bad++; continue; }
     let text = ''; for (const i of map.texts) if (r[i]) { text = r[i]; break; }
     // En andra textkolumn som säger något annat (t.ex. Swedbanks Referens med Swish-meddelandet) sparas som meddelande.
@@ -1136,7 +1160,11 @@ function noteFill(built, fresh){
 async function handleFiles(files){
   for (const f of files) {
     if (f.size > 20e6) { alert(`${f.name} är för stor.`); continue; }
-    const text = decode(await f.arrayBuffer());
+    const buf = await f.arrayBuffer(), sig = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    if ((sig[0] === 0x50 && sig[1] === 0x4B) || (sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0)) {
+      alert(`${f.name} är en Excel-fil, och Gryt läser inte Excel-filer än. Välj CSV när du laddar ner från banken. Finns bara Excel: öppna filen i Excel, välj Spara som och formatet CSV, och läs in den filen.`); continue;
+    }
+    const text = decode(buf);
     const {rows, map} = readFileText(text);
     const unknown = map.date < 0 || map.amount < 0;
     ui.queue.push({name:f.name, account:f.name.replace(/\.[^.]+$/,''), rows, map, editing: unknown, manual: unknown});
@@ -1266,7 +1294,7 @@ function viewImport(){
       ${bg.verified ? '' : `<p class="small muted">Den här guiden är allmän och inte testad för ${esc(bg.name)} än. Berätta under Feedback hur det gick, så gör vi den bättre.</p>`}</div>` : ''}
     <p class="muted small">Filen läses bara av ${ON_PHONE ? 'appen' : 'den här sidan'} och skickas ingenstans. Dubbletter hoppas över automatiskt, så det gör inget om perioderna överlappar.
     Efter importen kan du radera filen från Hämtade filer.</p>
-    <label class="drop" id="drop"><input type="file" id="file" class="vh" accept=".csv,.txt,text/csv" multiple>
+    <label class="drop" id="drop"><input type="file" id="file" class="vh" accept=".csv,.txt,.xls,.xlsx,text/csv" multiple>
     <span>${ON_PHONE ? 'Tryck här och <u>välj bankfilen</u>' : 'Dra in CSV-filer här eller <u>välj filer</u>'}</span></label>
     ${invoiceHelp(false)}</section>
   <section class="card"><h2>📅 Påminnelse varje månad</h2>
@@ -1290,6 +1318,7 @@ function viewImport(){
       <div class="row" style="margin-top:8px">
         <label>Datum <select data-map="date">${opts(it.map.date)}</select></label>
         <label>Belopp <select data-map="amount">${opts(it.map.amount)}</select></label>
+        <label>Uttag, om de står i en egen kolumn <select data-map="amountOut">${opts(it.map.amountOut ?? -1)}</select></label>
         <label>Text <select data-map="text">${opts(it.map.texts[0] ?? -1)}</select></label>
       </div>
       <div class="preview" style="margin-top:12px"><table>${it.rows.slice(0,10).map((r,i) => `<tr${i===it.map.header?' style="font-weight:600"':''}><td class="muted">${i+1}</td>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
