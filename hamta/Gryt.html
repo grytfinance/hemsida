@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jo4zG0TrpXxRlneuV8LO7U4HRpbN/3VA6wZ0cyaYJkQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nAd7WUJ+4comV2Cw7/CANAcBcbY1vl9mXsjVBscZDvQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -353,7 +353,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.24 beta';
+const VERSION = '0.1.25 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -3271,6 +3271,9 @@ function fitLock(reset){
 }
 let lockW = window.innerWidth;
 window.addEventListener('resize', () => { if (window.innerWidth === lockW) return; lockW = window.innerWidth; fitLock(true); });
+// iPhone-skalet förstorar sidan med zoom på roten efter att sidan laddats, och igen när telefonens textstorlek ändras.
+// Det ändrar inte fönstrets bredd, så låsskärmen mäts om när rotens style ändras. (Klasserna lock1–3 är class, inte style: ingen slinga.)
+new MutationObserver(() => fitLock(true)).observe(document.documentElement, {attributes:true, attributeFilter:['style']});
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
 // Loggan tar dig till startsidan (Översikten). När Gryt är låst gör den ingenting.
 // Sidhuvudet på telefon: göm det minst viktiga, ett steg i taget, tills raden får plats. Mäter om innehållet sticker ut,
