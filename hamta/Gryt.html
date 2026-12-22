@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mp18yId8e/V3N0ND6PoOfeIHOrmsCTf7Uameff1H/fg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x4BNIWRuTk3bbIumD69/2kGHx6HTD5EYxexvlfJ0I8E='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -350,7 +350,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.17 beta';
+const VERSION = '0.1.18 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -1667,7 +1667,7 @@ function viewOverview(){
     const rc = S.categories.filter(c => refFor(c, refs) !== null);
     const avg = c => base.length ? base.reduce((a,m) => a + catValue(c, summarize(m).by), 0) / base.length : null;
     let tRef = 0, tYou = 0;
-    h += `<section class="card"><h2>Jämfört med ett liknande hushåll</h2>
+    h += `<section class="card"><h2>Jämfört med ett liknande hushåll</h2>${PAID_NOTE}
       <p class="muted small">För ${esc(hhText())}. Ni = snitt för ${base.length ? base.map(ymLabel).join(', ') : '(inga hela månader ännu)'}.
       Två sorters jämförelse: <b>Konsumentverket</b> visar en rimlig nivå för en vanlig levnadsstandard. <b>SCB</b> visar vad liknande hushåll faktiskt betalar i snitt. Håll muspekaren över en rad för att se vad som ingår.</p>
       <table class="refcmp"><tr><th>Kategori</th><th class="num">Ni / mån</th><th class="num">Referens / mån</th><th class="num">Skillnad</th><th></th><th class="small">Källa</th></tr>`;
@@ -2090,7 +2090,7 @@ const bestExtra = sum => { const open = sum.rows.filter(x => !x.sim.never && x.s
 function viewLoans(){
   const sum = loanSummary(), loans = S.loans || [], f = ui.loanForm;
   const extra = ui.loanExtra === undefined ? 500 : Math.max(0, +ui.loanExtra || 0);
-  let h = `<section class="card"><h2>Lån</h2>
+  let h = `<section class="card"><h2>Lån</h2>${PAID_NOTE}
     <p class="muted small" style="margin:0">Fyll i dina lån så ser du vad räntan kostar efter ränteavdrag, när lånen är betalda och vad extra amortering sparar.
     Skulden räknas ner automatiskt varje månad. Uppdatera den när du får årsbeskedet från banken. Allt sparas krypterat här på ${DEVICE}.</p></section>`;
   if (loans.length) {
@@ -2153,6 +2153,7 @@ function viewLoans(){
 /* ---------- Sparmål och projekt ----------
    Ett sparmål har ett belopp. Ett projekt (takbyte, värmepump) har en kalkyl med rader, och beloppet räknas ur den.
    Allt sparas krypterat tillsammans med resten (S.plans). */
+const PAID_NOTE = `<p class="muted small" style="margin:0 0 12px">Ingår i betalversionen när Gryt är klar. Under betan kan alla testa.</p>`;
 const ROT_PCT = 30, ROT_CAP = 50000;   // rotavdrag: procent av arbetskostnaden och tak per person och år. Går att ändra per projekt.
 function cleanPlan(p){
   if (!p || typeof p !== 'object') return null;
@@ -2246,7 +2247,7 @@ function viewPlans(){
   if (f && d) {
     const proj = d.kind === 'projekt', accts = Object.keys(S.balances), old = plans.find(p => p.id === f);
     const v = k => esc(d[k] ?? '');
-    h += `<section class="card" id="planFormCard"><h2>${old ? 'Ändra ' + esc(old.name) : proj ? 'Nytt projekt' : 'Nytt sparmål'}</h2>
+    h += `<section class="card" id="planFormCard"><h2>${old ? 'Ändra ' + esc(old.name) : proj ? 'Nytt projekt' : 'Nytt sparmål'}</h2>${proj ? PAID_NOTE.replace('Ingår', 'Projekt med kalkyl ingår') : ''}
       <div class="pwform loanform">
         <label>Namn<input data-pf="name" id="pfName" maxlength="40" value="${v('name')}" placeholder="${proj ? 't.ex. Takbyte' : 't.ex. Semester i sommar'}"></label>
         <label>Typ<select data-pf="kind"><option value="spar" ${proj ? '' : 'selected'}>Sparmål med ett belopp</option><option value="projekt" ${proj ? 'selected' : ''}>Projekt med kalkyl</option></select></label>
@@ -2306,7 +2307,7 @@ function viewWorth(){
   const first = starts[0] && starts[0] < now ? starts[0] : null;
   const ms = []; if (first) for (let i = Math.max(ymIndex(first), ymIndex(now) - 59); i <= ymIndex(now); i++) ms.push(ymFromIdx(i));
   const series = ms.map(worthAt), y12 = ms.length > 12 ? series[series.length - 13] : series[0];
-  let h = `<section class="card"><h2>Nettoförmögenhet</h2>
+  let h = `<section class="card"><h2>Nettoförmögenhet</h2>${PAID_NOTE}
     <p class="muted small" style="margin:0">Det du äger minus det du är skyldig. Saldon på kontona läses ur bankfilen, bostad och annat fyller du i själv, och skulderna kommer från Lån.
     Gryt kopplar aldrig upp sig mot banken, och beloppen sparas bara krypterat här på ${DEVICE}.</p></section>
     <div class="kpis">
@@ -2632,7 +2633,7 @@ function viewBudget(){
   const refs = householdRefs(), hh = S.household || {members:[], lunchOut:false, housing:'lagenhet'};
   const ageGroupName = a => a < 1 ? 'spädbarn' : a < 18 ? 'barn' : 'vuxen';
   let h = `<section class="card"><h2>Ert hushåll</h2>
-    <p class="muted small">Används för att jämföra er med liknande hushåll, med siffror från Konsumentverket (${KV.year}) och SCB. Siffrorna finns inbyggda i Gryt, så inget hämtas från internet. Uppgifterna sparas bara ${ON_PHONE ? 'i appen på telefonen' : 'här i webbläsaren'}.</p>
+    <p class="muted small">Jämförelsen ingår i betalversionen när Gryt är klar; under betan kan alla testa. Används för att jämföra er med liknande hushåll, med siffror från Konsumentverket (${KV.year}) och SCB. Siffrorna finns inbyggda i Gryt, så inget hämtas från internet. Uppgifterna sparas bara ${ON_PHONE ? 'i appen på telefonen' : 'här i webbläsaren'}.</p>
     <div class="row">${hh.members.map((a,i) => `<span class="chip">${esc(ageGroupName(a))} ${a} år <button class="link" data-mdel="${i}" title="Ta bort" aria-label="Ta bort ${esc(ageGroupName(a))} ${a} år">✕</button></span>`).join('') || '<span class="muted">Inga personer tillagda.</span>'}</div>
     <div class="row" style="margin-top:10px">
       <label>Ålder <input type="number" id="newAge" min="0" max="110" style="width:70px"></label><button class="btn" data-act="addmember">Lägg till person</button>
