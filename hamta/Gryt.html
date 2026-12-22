@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-46x5/F6EX6rD+7oXeUQqxW+hGl/Ok2x7Aim4HV34NsI='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VgZA9Jg/kDY3v35I3OOlVD6cODq71twgbbs8eIGTG0A='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -152,7 +152,19 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
   h1.brand{margin:0;font-size:20px}
   nav{position:fixed;left:0;right:0;bottom:0;flex-direction:row;overflow-x:auto;background:#0a1326;border-top:1px solid var(--border);padding:4px 6px;gap:0}
   nav button{flex-direction:column;gap:3px;font-size:11px;padding:6px 10px;border-left:0;white-space:nowrap;min-height:48px;min-width:56px}
-  button.btn,label.btn,select,input:not([type=checkbox]){min-height:40px}
+  button.btn,label.btn,select,input:not([type=checkbox]){min-height:44px}
+  /* Tryckytor: minst 44 px på telefon. Länkar mitt i löpande text lämnas som de är. */
+  td button.link,.row button.link,.chip button.link{min-height:44px;min-width:44px;padding:10px 4px}
+  .pwwrap .show{min-height:44px;min-width:48px;right:2px}
+  input[type=checkbox]{width:22px;height:22px}
+  label.tap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  label:has(> input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;min-height:44px}
+  .dash-edit button.mv{min-width:44px}
+  .skip{padding:12px 16px}
+  h1.brand a{display:inline-flex;align-items:center;gap:9px;min-height:44px}
+  /* Länkar mitt i en mening behåller sin höjd, men ytan som tar emot trycket är 44 px hög. */
+  button.link{position:relative}
+  button.link::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
   nav .navsep{display:none}
   .sec{margin:0 0 0 auto;padding:6px 8px;display:flex;align-items:center;gap:8px;background:none;border:0}
   .sec .sec-h{margin:0}.sec div:not(.sec-h){display:none}.sec .btn{width:auto;margin:0;padding:5px 12px}
@@ -320,7 +332,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.8 beta';
+const VERSION = '0.1.9 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -752,7 +764,7 @@ function swishCard(){
     <table class="swtab"><tr><th>Nummer</th><th class="num">Antal</th><th class="num">Summa</th><th>Namn</th></tr>
     ${shown.map(([k,g]) => `<tr><td>${esc(k.slice(6))}</td><td class="num">${g.n}</td><td class="num ${g.sum > 0 ? 'pos' : ''}">${kr(g.sum)}</td>
       <td><input class="swin" data-swname="${esc(k)}" value="${esc(S.swishNames[k] || '')}" placeholder="Vem är det?" maxlength="40" aria-label="Namn för ${esc(k.slice(6))}">
-      ${SHELL?.pickContact ? `<button type="button" class="link small" data-act="pickcontact" data-key="${esc(k)}">Välj kontakt</button>` : ''}</td></tr>`).join('')}</table>
+      ${SHELL?.pickContact ? `<button type="button" class="link small" data-act="pickcontact" data-key="${esc(k)}" aria-label="Välj kontakt för ${esc(k)}">Välj kontakt</button>` : ''}</td></tr>`).join('')}</table>
     ${rows.length > shown.length ? `<button class="link" data-act="swall">Visa alla ${rows.length}</button>` : ''}</section>`;
 }
 /* Kontakter → namn på Swish-nummer. Allt sker lokalt; bara namn på nummer som finns i transaktionerna sparas. */
@@ -1668,7 +1680,7 @@ function viewSubs(){
     <td class="small muted">${esc(s.cat)}</td><td class="num">${kr(s.amt)} <span class="muted small">/${s.freq === 'm' ? 'mån' : 'år'}</span>
       ${s.hike ? `<div class="small neg">förut ${kr(s.hike.from)}</div>` : ''}</td>
     <td class="num"><b>${kr(s.year)}</b></td><td class="small muted">${s.last}</td>
-    <td><button class="link small" data-act="subignore" data-key="${esc(s.key)}" title="Gryt slutar visa den här som återkommande">Inte återkommande</button></td></tr>`;
+    <td><button class="link small" data-act="subignore" data-key="${esc(s.key)}" title="Gryt slutar visa den här som återkommande" aria-label="Inte återkommande: ${esc(s.name)}">Inte återkommande</button></td></tr>`;
   const table = l => `<table class="stack subs"><tr><th>Namn</th><th>Kategori</th><th class="num">Belopp</th><th class="num">Per år</th><th>Senast</th><th></th></tr>${l.map(row).join('')}</table>`;
   let h = `<div class="kpis">
     <div class="kpi"><div class="lbl">Abonnemang per år</div><div class="val">${kr(sumY(subs))}</div><div class="sub">${subs.length} st · ${kr(sumY(subs)/12)}/mån</div></div>
@@ -1687,7 +1699,7 @@ function viewSubs(){
   if (ended.length) h += `<section class="card"><details><summary>Verkar avslutade (${ended.length})</summary>
     <p class="muted small">Har inte dragits på ett tag. Om de fortfarande ska vara aktiva kan det vara värt att kolla att betalningen fungerar.</p>${table(ended)}</details></section>`;
   const ign = Object.keys(S.subIgnore || {});
-  if (ign.length) h += `<p class="small muted">Dolda: ${ign.map(k => `${esc(cap(k))} <button class="link" data-act="subunignore" data-key="${esc(k)}">visa igen</button>`).join(' · ')}</p>`;
+  if (ign.length) h += `<p class="small muted">Dolda: ${ign.map(k => `${esc(cap(k))} <button class="link" data-act="subunignore" data-key="${esc(k)}" aria-label="Visa ${esc(cap(k))} igen">visa igen</button>`).join(' · ')}</p>`;
   return h;
 }
 
@@ -1857,7 +1869,7 @@ function viewLoans(){
         <td class="num">${kr(sim.path[0])}</td><td class="num">${nf2.format(l.rate)} %</td><td class="num">${kr(sim.firstPay)}<div class="small muted">${l.plan === 'ann' ? 'annuitet' : 'amortering ' + kr(l.pay)}</div></td>
         <td class="num">${kr(sim.firstInt * after)}</td><td>${sim.never ? '<span class="flag">aldrig</span>' : esc(ymLabel(ymFromIdx(ymIndex(curYM()) + sim.months)))}</td>
         <td class="num">${sim.never ? '–' : kr(sim.interest * after)}</td>
-        <td style="white-space:nowrap"><button class="link" data-act="loanedit" data-id="${esc(l.id)}">Ändra</button> · <button class="link danger" data-act="loandel" data-id="${esc(l.id)}">Ta bort</button></td></tr>`; }).join('')}
+        <td style="white-space:nowrap"><button class="link" data-act="loanedit" data-id="${esc(l.id)}" aria-label="Ändra ${esc(l.name)}">Ändra</button> · <button class="link danger" data-act="loandel" data-id="${esc(l.id)}" aria-label="Ta bort ${esc(l.name)}">Ta bort</button></td></tr>`; }).join('')}
     </table></div>
     <p class="small muted">Ränta kvar totalt är räknad efter ränteavdrag, med dagens ränta hela vägen. Avdraget räknas för ${S.borrowers === 2 ? 'två' : 'en'} låntagare:
       <label><select id="borrowers"><option value="1" ${S.borrowers === 2 ? '' : 'selected'}>1 person</option><option value="2" ${S.borrowers === 2 ? 'selected' : ''}>2 personer</option></select></label></p></section>`;
@@ -1937,14 +1949,14 @@ function viewWorth(){
   h += `<section class="card"><h2>Konton</h2>
     ${accts.length ? `<table><tr><th>Konto</th><th>Senaste saldo</th><th class="num">Belopp</th><th>Räkna med</th></tr>
       ${accts.map(a => { const ks = Object.keys(S.balances[a]).sort(), k = ks[ks.length - 1]; return `<tr><td>${esc(a)}</td><td class="small muted">${esc(ymLabel(k))}</td>
-        <td class="num">${kr(S.balances[a][k])}</td><td><input type="checkbox" data-balinc="${esc(a)}" ${ex[a] ? '' : 'checked'} aria-label="Räkna med ${esc(a)}"></td></tr>`; }).join('')}</table>`
+        <td class="num">${kr(S.balances[a][k])}</td><td><label class="tap"><input type="checkbox" data-balinc="${esc(a)}" ${ex[a] ? '' : 'checked'} aria-label="Räkna med ${esc(a)}"></label></td></tr>`; }).join('')}</table>`
       : `<p class="muted">Inga saldon ännu. Gryt läser saldot ur bankfilen när den har en saldokolumn, till exempel "Bokfört saldo" hos Swedbank. Importera en fil igen så kommer de med. Saknar din bank saldot kan du lägga till kontot som en tillgång nedan.</p>`}</section>`;
   // Tillgångar
   h += `<section class="card"><h2>Bostad och andra tillgångar</h2>
     ${(S.assets || []).length ? `<table><tr><th>Namn</th><th>Typ</th><th class="num">Värde i dag</th><th></th></tr>
       ${S.assets.map(a => `<tr><td>${esc(a.name)}</td><td class="small muted">${esc(ASSET_KINDS[a.kind])}</td>
         <td class="num"><input type="number" min="0" step="1000" data-assetval="${esc(a.id)}" value="${a.value}" aria-label="Värde för ${esc(a.name)}"></td>
-        <td><button class="link danger" data-act="assetdel" data-id="${esc(a.id)}">Ta bort</button></td></tr>`).join('')}</table>` : ''}
+        <td><button class="link danger" data-act="assetdel" data-id="${esc(a.id)}" aria-label="Ta bort ${esc(a.name)}">Ta bort</button></td></tr>`).join('')}</table>` : ''}
     <div class="row" style="margin-top:10px"><input id="afName" maxlength="40" placeholder="Namn, t.ex. Huset" aria-label="Namn på tillgången">
       <select id="afKind" aria-label="Typ av tillgång">${Object.entries(ASSET_KINDS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <input id="afVal" inputmode="decimal" placeholder="Värde i kronor" aria-label="Värde i kronor" style="width:150px">
@@ -2178,9 +2190,9 @@ function viewTx(){
     h += `<tr><td class="txdate" title="${esc(t.date)}">${dayShort(t.date)}</td><td class="tx-text" title="${esc(t.text)}">${txLabel(t)}</td>
       <td class="muted small">${esc(t.account)}</td><td class="num ${t.amount>0?'pos':''}">${kr2(t.amount)}</td>
       <td>${validSplit(t)
-        ? `<span class="splitsum">Uppdelad: ${t.split.map(p => `${esc(p.cat)} ${kr(Math.abs(p.amount))}`).join(' · ')}</span> <button class="link small" data-act="splitopen" data-id="${t.id}">Ändra</button>`
+        ? `<span class="splitsum">Uppdelad: ${t.split.map(p => `${esc(p.cat)} ${kr(Math.abs(p.amount))}`).join(' · ')}</span> <button class="link small" data-act="splitopen" data-id="${t.id}" aria-label="Ändra uppdelningen av ${esc(t.text)}, ${esc(t.date)}">Ändra</button>`
         : `<select data-txcat="${t.id}">${catOptions(t.cat && catByName(t.cat) ? t.cat : null, true).replace('>(automatiskt)', '>(auto: ' + esc(autoName(t)) + ')')}</select>${t.cat ? '<span class="manual" title="Manuellt vald">✎</span>' : ''}
-           <button class="link small split-btn" data-act="splitopen" data-id="${t.id}" title="Dela upp i flera kategorier, t.ex. en Klarna-faktura">Dela upp</button>`}</td></tr>`;
+           <button class="link small split-btn" data-act="splitopen" data-id="${t.id}" title="Dela upp i flera kategorier, t.ex. en Klarna-faktura" aria-label="Dela upp ${esc(t.text)}, ${esc(t.date)}">Dela upp</button>`}</td></tr>`;
   }
   h += `</table>${list.length > 600 ? `<p class="muted small">Visar 600 av ${list.length}. Filtrera för att se fler.</p>` : ''}</section>`;
   return h;
@@ -2249,7 +2261,7 @@ function viewBudget(){
   const ageGroupName = a => a < 1 ? 'spädbarn' : a < 18 ? 'barn' : 'vuxen';
   let h = `<section class="card"><h2>Ert hushåll</h2>
     <p class="muted small">Används för att jämföra er med liknande hushåll, med siffror från Konsumentverket (${KV.year}) och SCB. Siffrorna finns inbyggda i Gryt, så inget hämtas från internet. Uppgifterna sparas bara ${ON_PHONE ? 'i appen på telefonen' : 'här i webbläsaren'}.</p>
-    <div class="row">${hh.members.map((a,i) => `<span class="chip">${esc(ageGroupName(a))} ${a} år <button class="link" data-mdel="${i}" title="Ta bort">✕</button></span>`).join('') || '<span class="muted">Inga personer tillagda.</span>'}</div>
+    <div class="row">${hh.members.map((a,i) => `<span class="chip">${esc(ageGroupName(a))} ${a} år <button class="link" data-mdel="${i}" title="Ta bort" aria-label="Ta bort ${esc(ageGroupName(a))} ${a} år">✕</button></span>`).join('') || '<span class="muted">Inga personer tillagda.</span>'}</div>
     <div class="row" style="margin-top:10px">
       <label>Ålder <input type="number" id="newAge" min="0" max="110" style="width:70px"></label><button class="btn" data-act="addmember">Lägg till person</button>
       <span class="spacer"></span>
@@ -2279,7 +2291,7 @@ function viewBudget(){
       <td class="num ${warn ? 'neg' : 'muted'}" ${warn ? 'title="Snittet ligger över målet"' : ''}>${lastFull.length && c.type !== 'transfer' ? kr(a) : ''}</td>
       <td class="num muted" ${r !== null ? `title="${esc(REF_LABEL[c.ref])}"` : ''}>${r !== null ? kr(r) : ''}</td>
       <td class="num">${c.type === 'transfer' ? '' : `<input type="number" min="0" step="100" data-cbud="${i}" value="${c.budget||''}" placeholder="0">`}</td>
-      <td>${fixed ? '' : `<button class="link" data-cdel="${i}" title="Ta bort kategori">Ta bort</button>`}</td></tr>`;
+      <td>${fixed ? '' : `<button class="link" data-cdel="${i}" title="Ta bort kategori" aria-label="Ta bort kategorin ${esc(c.name)}">Ta bort</button>`}</td></tr>`;
   });
   h += `</table><div class="row" style="margin-top:12px"><input id="newCat" placeholder="Ny kategori" maxlength="40"><button class="btn" data-act="addcat">Lägg till</button></div></section>`;
   return h;
@@ -2300,17 +2312,17 @@ function viewSettings(){
   <section class="card"><h2>Regler för automatisk kategorisering</h2>
     <p class="muted small">Så sorterar Gryt, i den här ordningen: 1) kategorier du valt för en enskild transaktion, 2) butiker Gryt har lärt sig av dina val,
     3) dina egna regler nedan, 4) ${BUILTIN_RULES.length} inbyggda regler för vanliga svenska butiker och tjänster. En regel gäller om texten innehåller ordet i början av ett ord. Stora och små bokstäver spelar ingen roll.</p>
-    <div class="row" style="margin-bottom:10px"><input id="newMatch" placeholder="t.ex. willys"><select id="newRuleCat">${catOptions(FALLBACK_EXP)}</select><button class="btn" data-act="addrule">Lägg till regel</button></div>
+    <div class="row" style="margin-bottom:10px"><input id="newMatch" placeholder="t.ex. willys" aria-label="Ny regel: texten innehåller"><select id="newRuleCat" aria-label="Kategori för den nya regeln">${catOptions(FALLBACK_EXP)}</select><button class="btn" data-act="addrule">Lägg till regel</button></div>
     <table><tr><th>Texten innehåller</th><th>Kategori</th><th></th></tr>
-    ${S.rules.map((r,i) => `<tr><td><input data-rmatch="${i}" value="${esc(r.match)}"></td><td><select data-rcat="${i}">${catOptions(r.cat)}</select>${catByName(r.cat) ? '' : ' <span class="flag">kategorin finns inte</span>'}</td>
-      <td><button class="link" data-rdel="${i}">Ta bort</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Inga egna regler. De flesta behövs inte – Gryt lär sig när du sorterar.</td></tr>'}</table></section>
+    ${S.rules.map((r,i) => `<tr><td><input data-rmatch="${i}" value="${esc(r.match)}" aria-label="Regel ${i + 1}: texten innehåller"></td><td><select data-rcat="${i}" aria-label="Kategori för regeln ${esc(r.match)}">${catOptions(r.cat)}</select>${catByName(r.cat) ? '' : ' <span class="flag">kategorin finns inte</span>'}</td>
+      <td><button class="link" data-rdel="${i}" aria-label="Ta bort regeln ${esc(r.match)}">Ta bort</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Inga egna regler. De flesta behövs inte – Gryt lär sig när du sorterar.</td></tr>'}</table></section>
   <section class="card"><h2>Inlärda butiker (${Object.keys(S.learned).length})</h2>
     <p class="muted small">Butiker Gryt har lärt sig när du valt kategori. Ta bort en om den blev fel.</p>
     ${Object.keys(S.learned).length ? `<table><tr><th>Butik</th><th>Kategori</th><th></th></tr>${Object.entries(S.learned).sort((a,b) => a[0].localeCompare(b[0], 'sv')).map(([k,v]) =>
-      `<tr><td>${esc(k)}${S.swishNames[k] ? ' · ' + esc(S.swishNames[k]) : ''}</td><td>${esc(v)}${catByName(v) ? '' : ' <span class="flag">kategorin finns inte</span>'}</td><td><button class="link" data-ldel="${esc(k)}">Ta bort</button></td></tr>`).join('')}</table>` : '<p class="muted">Inga ännu.</p>'}</section>
+      `<tr><td>${esc(k)}${S.swishNames[k] ? ' · ' + esc(S.swishNames[k]) : ''}</td><td>${esc(v)}${catByName(v) ? '' : ' <span class="flag">kategorin finns inte</span>'}</td><td><button class="link" data-ldel="${esc(k)}" aria-label="Ta bort inlärd butik ${esc(k)}">Ta bort</button></td></tr>`).join('')}</table>` : '<p class="muted">Inga ännu.</p>'}</section>
   ${swishCard()}
   <section class="card"><h2>Importerade konton</h2>
-    ${Object.keys(accts).length ? `<table><tr><th>Konto</th><th class="num">Transaktioner</th><th></th></tr>${Object.entries(accts).map(([a,n]) => `<tr><td>${esc(a)}</td><td class="num">${n}</td><td><button class="link" data-delacct="${esc(a)}">Ta bort transaktionerna</button></td></tr>`).join('')}</table>` : '<p class="muted">Inga ännu.</p>'}
+    ${Object.keys(accts).length ? `<table><tr><th>Konto</th><th class="num">Transaktioner</th><th></th></tr>${Object.entries(accts).map(([a,n]) => `<tr><td>${esc(a)}</td><td class="num">${n}</td><td><button class="link" data-delacct="${esc(a)}" aria-label="Ta bort transaktionerna för ${esc(a)}">Ta bort transaktionerna</button></td></tr>`).join('')}</table>` : '<p class="muted">Inga ännu.</p>'}
   </section>
   <section class="card"><h2>Säkerhet</h2>
     <p class="muted small">All din data är krypterad med AES-256 och sparas bara ${ON_PHONE ? 'i Gryt på den här telefonen' : 'i den här webbläsaren på den här datorn'}. Nyckeln tas fram ur ditt lösenord
