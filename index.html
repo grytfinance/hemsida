@@ -233,7 +233,7 @@ footer p{margin:10px 0 0}
   <h2 id="h-hur">En minut i månaden</h2>
   <p class="sub">Du gör samma sak en gång i månaden. Resten sköter Gryt.</p>
   <ol class="steps">
-    <li><b>Ladda ner filen</b>Hämta månadens transaktioner som CSV-fil från din bank.</li>
+    <li><b>Ladda ner filen</b>Hämta månadens transaktioner som CSV- eller Excel-fil från din bank.</li>
     <li><b>Öppna den i Gryt</b>Köpen sorteras i kategorier, och Gryt minns dina val.</li>
     <li><b>Se hur det går</b>Mål, abonnemang och året i sammandrag. Radera sedan bankfilen.</li>
   </ol>
@@ -241,12 +241,18 @@ footer p{margin:10px 0 0}
     <div>
       <h3>Det här får du</h3>
       <ul class="feat">
-        <li><b>Mål per kategori</b>Se var månaden gick över, och med hur mycket.</li>
-        <li><b>Abonnemang</b>Återkommande dragningar och vad de kostar per år.</li>
+        <li><b>CSV och Excel</b>Läser bankens fil i båda formaten. Dubbletter hoppas över.</li>
+        <li><b>Sortering</b>Omkring 1 200 inbyggda regler för svenska butiker, plus dina egna.</li>
+        <li><b>Mål per kategori</b>Se var månaden gick över, och med hur mycket. Sparmål också.</li>
+        <li><b>Abonnemang</b>Återkommande dragningar, vad de kostar per år och när priset höjs.</li>
         <li><b>Hela året</b>Alla månader bredvid varandra, kategori för kategori.</li>
         <li><b>Egna konton</b>Flyttar mellan dina konton räknas inte som utgifter.</li>
-        <li><b>Lån och förmögenhet</b>Vad räntan kostar och hur skulden minskar.</li>
-        <li><b>Säkerhetskopia</b>Krypterad, sparas av dig och flyttas mellan dator och telefon.</li>
+        <li><b>Dela upp köp</b>En faktura eller ett storköp kan delas på flera kategorier.</li>
+        <li><b>Swish med namn</b>Koppla nummer till namn ur dina kontakter. Namnen stannar på enheten.</li>
+        <li><b>Liknande hushåll</b>Jämför med referensvärden från Konsumentverket och SCB.</li>
+        <li><b>Lån och förmögenhet</b>Vad räntan kostar, hur skulden minskar och när bindningstiden går ut.</li>
+        <li><b>Påminnelse</b>En kalenderfil som påminner dig varje månad. Inget skickas.</li>
+        <li><b>Lås och säkerhetskopia</b>Låser sig själv efter en stund. Kopian är krypterad och flyttas mellan dator och telefon.</li>
       </ul>
     </div>
     <div class="shots">
@@ -289,7 +295,7 @@ footer p{margin:10px 0 0}
       <ul>
         <li><b>Koden är inte öppen än.</b> Vi vill öppna den när licens och betalmodell är bestämda.</li>
         <li><b>Ingen utomstående har granskat appen.</b> Kontrollerna här ovan visar att appen inte når nätet. Vad den gör med datan på enheten får du än så länge lita på oss om.</li>
-        <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen.</li>
+        <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen, och äldre Excel-filer (.xls) läses inte.</li>
         <li><b>iPhone finns inte än.</b> Den är under arbete.</li>
         <li><b>Glömmer du både lösenord och återställningskod går datan inte att få tillbaka.</b> Det finns ingen server som kan återställa något.</li>
       </ul>
@@ -312,9 +318,9 @@ footer p{margin:10px 0 0}
   <div class="get">
     <div class="card">
       <h3>Dator</h3>
-      <p>En enda fil som öppnas i webbläsaren. Ladda ner den, dubbelklicka och välj ett lösenord. Ingen installation. Provad i Chrome och Firefox på Windows; Mac och Linux bör fungera men är inte provade än.</p>
-      <!--HAMTA--><a class="btn primary" href="hamta/Gryt.html" download="Gryt.html">Ladda ner Gryt 0.1.10 beta</a>
-      <div class="sum">Gryt.html · 264 kB · SHA-256:<br>e7e3bceb6defd8eb04616b8d65eb9c16823ddee114f82357757ec17909ace524</div><!--/HAMTA-->
+      <p>En enda fil som öppnas i webbläsaren. Ladda ner den, dubbelklicka och välj ett lösenord. Ingen installation. Provad i Chrome, Firefox och Edge på Windows; Mac och Linux bör fungera men är inte provade än.</p>
+      <!--HAMTA--><a class="btn primary" href="hamta/Gryt.html" download="Gryt.html">Ladda ner Gryt 0.1.11 beta</a>
+      <div class="sum">Gryt.html · 270 kB · SHA-256:<br>d39eed2e30e066a026052852786df45613f36f937aef8b473793c7c423ea4d47</div><!--/HAMTA-->
       <p style="font-size:14px">Lägg filen där du vill ha den kvar, till exempel i Dokument. Din data sparas i webbläsaren och hör ihop med platsen där filen ligger, så flytta den inte efteråt. Spara en säkerhetskopia ibland under ”Regler &amp; data”.</p>
       <details><summary>Så uppdaterar du till en ny version</summary><p style="font-size:14px">Spara först en säkerhetskopia. Ladda ner den nya filen och lägg den på samma plats och med samma namn som den gamla, så att den ersätter den. Öppna filen och lås upp som vanligt. Ser du välkomstsidan i stället: välj din säkerhetskopia där.</p></details>
       <details><summary>Så kontrollerar du att filen är orörd</summary><p style="font-size:14px">I Windows: öppna PowerShell och skriv <code>Get-FileHash Gryt.html</code>. På Mac och Linux: <code>shasum -a 256 Gryt.html</code>. Raden ska vara densamma som kontrollsumman här ovan. Stora eller små bokstäver spelar ingen roll.</p></details>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z3K5HJikRl+YlUlJLAaxOnRoLe0FwnUGNlpQbdmZ+Zo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VtRvG3l7hyIywmsfmalsmx3uIRjVmtuhBcFZS+hakAs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -160,6 +160,7 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
   label.tap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
   label:has(> input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;min-height:44px}
   .dash-edit button.mv{min-width:44px}
+  details > summary{padding:12px 0;margin-top:0}
   .skip{padding:12px 16px}
   h1.brand a{display:inline-flex;align-items:center;gap:9px;min-height:44px}
   /* Länkar mitt i en mening behåller sin höjd, men ytan som tar emot trycket är 44 px hög. */
@@ -171,6 +172,15 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
   main{margin-left:0;padding:74px 12px 84px}
   .card{overflow-x:auto}.kpi .val{font-size:24px}.hero-t{font-size:19px}
   .bud-row{grid-template-columns:110px 1fr}.bud-val{grid-column:1/-1}}
+/* Smal skärm eller kraftigt förstorad text: sidhuvudet ska rymmas på en rad. fitHeader() i skriptet sätter klasserna
+   en i taget tills "Lås nu" får plats: först faller versionsmärket bort, sedan "Skyddad", sedan namnet bredvid märket. */
+@media (max-width:820px){
+  h1.brand,.sec{flex-shrink:0} .sec .btn{white-space:nowrap}
+  .tight1 .beta{display:none}
+  .tight2 .sec .sec-h{display:none} .tight2 .sec{padding:6px 0}
+  .tight3 .wordmark{display:none}
+  .tight4 .side{padding:10px 6px} .tight4 .sec .btn{padding:5px 6px}
+}
 /* Namnet: GRYT syns, "finance" ligger tyst under */
 .wordmark{display:flex;flex-direction:column;line-height:1}
 .wordmark small{font-family:var(--f-body);font-size:10.5px;font-weight:400;letter-spacing:.32em;text-transform:lowercase;color:var(--ink2);margin-top:3px;padding-left:1px}
@@ -332,7 +342,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.10 beta';
+const VERSION = '0.1.11 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -342,7 +352,7 @@ const BANK_GUIDES = {
   seb: {name:'SEB'}, handelsbanken: {name:'Handelsbanken'}, nordea: {name:'Nordea'},
   lf: {name:'Länsförsäkringar'}, ica: {name:'ICA Banken'}, other: {name:'Annan bank'},
 };
-const GENERIC_STEPS = ['Logga in i internetbanken på datorn.', 'Öppna kontot och listan med transaktioner.', 'Leta efter "Exportera" eller "Ladda ner". Välj CSV om det finns. Finns bara Excel: öppna filen och välj Spara som → CSV.', 'Dra in filen här.'];
+const GENERIC_STEPS = ['Logga in i internetbanken på datorn.', 'Öppna kontot och listan med transaktioner.', 'Leta efter "Exportera" eller "Ladda ner". Välj CSV om det finns, annars Excel (.xlsx).', 'Dra in filen här.'];
 const FALLBACK_EXP = 'Övrigt', FALLBACK_INC = 'Övriga inkomster';
 const MON = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
 const MONL = ['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
@@ -1157,15 +1167,88 @@ function noteFill(built, fresh){
   for (const t of built) if (t.note && !freshSet.has(t)) { const e = noNote[txKey(t)]?.shift(); if (e) out.push([e, t.note]); }
   return out;
 }
+/* ---------- Excel-filer (.xlsx) ----------
+   En xlsx-fil är en zip-fil med XML. Den packas upp med webbläsarens egen DecompressionStream och läses med DOMParser:
+   inget bibliotek, inget körs ur filen och inget hämtas. Bara första bladet läses. */
+async function unzip(buf, want){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let e = buf.byteLength - 22; const stop = Math.max(0, e - 65557);
+  while (e >= stop && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < stop || e < 0) throw new Error('ingen zip-fil');
+  const count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true), total = 0;
+  for (let i = 0; i < count && p + 46 <= buf.byteLength && dv.getUint32(p, true) === 0x02014b50; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec8.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + el + cl;
+    if (!want(name) || off + 30 > buf.byteLength) continue;
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u8.subarray(start, start + csize);
+    if (method === 0) { out[name] = dec8.decode(raw); continue; }
+    if (method !== 8) continue;
+    const rd = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = [];
+    for (;;) { const {done, value} = await rd.read(); if (done) break; total += value.length; if (total > 150e6) throw new Error('för stor uppackad'); parts.push(value); }
+    out[name] = await new Blob(parts).text();
+  }
+  return out;
+}
+function excelDate(serial, d1904){
+  const d = new Date((d1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)) + Math.floor(serial) * 86400000);
+  return Number.isNaN(d.getTime()) ? String(serial) : d.toISOString().slice(0, 10);
+}
+async function readXlsx(buf){
+  const z = await unzip(buf, n => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^\/]+\.xml)$/i.test(n));
+  const xml = s => new DOMParser().parseFromString(s || '<x/>', 'application/xml'), all = (n, tag) => [...n.getElementsByTagNameNS('*', tag)];
+  const wb = xml(z['xl/workbook.xml']), first = all(wb, 'sheet')[0];
+  let path = null;
+  if (first) {
+    const rid = [...first.attributes].find(a => a.localName === 'id' && a.name !== 'id')?.value;
+    const target = all(xml(z['xl/_rels/workbook.xml.rels']), 'Relationship').find(r => r.getAttribute('Id') === rid)?.getAttribute('Target');
+    if (target) path = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  }
+  if (!path || !z[path]) path = Object.keys(z).filter(n => /worksheets\/[^\/]+\.xml$/i.test(n)).sort()[0];
+  if (!path) throw new Error('inget blad');
+  const d1904 = ['1', 'true'].includes(all(wb, 'workbookPr')[0]?.getAttribute('date1904') || '');
+  const strings = all(xml(z['xl/sharedStrings.xml']), 'si').map(si => all(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
+  // Ett datum sparas som ett tal. Det är cellens format som säger att det är ett datum.
+  const st = xml(z['xl/styles.xml']), fmt = {};
+  all(st, 'numFmt').forEach(f => { fmt[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || ''; });
+  const xfs = all(st, 'cellXfs')[0], isDate = (xfs ? all(xfs, 'xf') : []).map(x => {
+    const id = +x.getAttribute('numFmtId');
+    if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
+    return /[ymdhs]/i.test((fmt[id] || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, ''));
+  });
+  const col = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c < 65 || c > 90) break; n = n * 26 + c - 64; } return n - 1; };
+  const rows = [];
+  for (const row of all(xml(z[path]), 'row')) {
+    const out = []; let next = 0;
+    for (const c of all(row, 'c')) {
+      const ref = c.getAttribute('r'), i = ref ? col(ref) : next; next = i + 1;
+      if (i < 0 || i > 255) continue;
+      const t = c.getAttribute('t'), v = all(c, 'v')[0]?.textContent ?? '';
+      out[i] = t === 's' ? (strings[+v] ?? '') : t === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('')
+        : t === 'd' ? v.slice(0, 10) : (!t || t === 'n') && v !== '' && isDate[+c.getAttribute('s')] && Number.isFinite(+v) ? excelDate(+v, d1904) : v;
+    }
+    rows.push(Array.from(out, x => String(x ?? '').replace(/\s+/g, ' ').trim()));
+  }
+  return rows.filter(r => r.some(x => x !== ''));
+}
 async function handleFiles(files){
   for (const f of files) {
     if (f.size > 20e6) { alert(`${f.name} är för stor.`); continue; }
     const buf = await f.arrayBuffer(), sig = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
-    if ((sig[0] === 0x50 && sig[1] === 0x4B) || (sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0)) {
-      alert(`${f.name} är en Excel-fil, och Gryt läser inte Excel-filer än. Välj CSV när du laddar ner från banken. Finns bara Excel: öppna filen i Excel, välj Spara som och formatet CSV, och läs in den filen.`); continue;
+    if (sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0) {
+      alert(`${f.name} är en äldre Excel-fil (.xls) eller en lösenordsskyddad fil, och den kan Gryt inte läsa. Välj CSV eller det nyare Excel-formatet (.xlsx) när du laddar ner från banken, eller öppna filen i Excel och spara om den.`); continue;
     }
-    const text = decode(buf);
-    const {rows, map} = readFileText(text);
+    let rows, map;
+    if (sig[0] === 0x50 && sig[1] === 0x4B) {
+      try {
+        rows = await readXlsx(buf);
+        if (!rows.length) throw new Error('tomt blad');
+        const d0 = rows[0].findIndex(c => parseDate(c));
+        map = detect(rows) || {header: d0 >= 0 ? -1 : 0, date: d0, amount:-1, texts:[]};
+      } catch(e) {
+        alert(`${f.name} gick inte att läsa som Excel-fil. Välj CSV när du laddar ner från banken, eller öppna filen i Excel och spara den som CSV.`); continue;
+      }
+    } else ({rows, map} = readFileText(decode(buf)));
     const unknown = map.date < 0 || map.amount < 0;
     ui.queue.push({name:f.name, account:f.name.replace(/\.[^.]+$/,''), rows, map, editing: unknown, manual: unknown});
   }
@@ -1295,7 +1378,7 @@ function viewImport(){
     <p class="muted small">Filen läses bara av ${ON_PHONE ? 'appen' : 'den här sidan'} och skickas ingenstans. Dubbletter hoppas över automatiskt, så det gör inget om perioderna överlappar.
     Efter importen kan du radera filen från Hämtade filer.</p>
     <label class="drop" id="drop"><input type="file" id="file" class="vh" accept=".csv,.txt,.xls,.xlsx,text/csv" multiple>
-    <span>${ON_PHONE ? 'Tryck här och <u>välj bankfilen</u>' : 'Dra in CSV-filer här eller <u>välj filer</u>'}</span></label>
+    <span>${ON_PHONE ? 'Tryck här och <u>välj bankfilen</u>' : 'Dra in bankfiler här (CSV eller Excel) eller <u>välj filer</u>'}</span></label>
     ${invoiceHelp(false)}</section>
   <section class="card"><h2>📅 Påminnelse varje månad</h2>
     <p class="muted small">Lägg in en återkommande påminnelse i din egen kalender (Outlook, Google, Apple). Gryt skapar bara en kalenderfil som du öppnar. Inget skickas, och ingen får veta något.</p>
@@ -2783,6 +2866,16 @@ document.querySelector('nav').addEventListener('scroll', navFade, {passive:true}
 window.addEventListener('resize', navFade);
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
 // Loggan tar dig till startsidan (Översikten). När Gryt är låst gör den ingenting.
+// Sidhuvudet på telefon: göm det minst viktiga, ett steg i taget, tills raden får plats. Mäter om innehållet sticker ut,
+// så det fungerar också när iPhone-skalet förstorar sidan efter telefonens textstorlek.
+const sideEl = $('.side');
+function fitHeader(){
+  const r = document.documentElement, steps = ['tight1', 'tight2', 'tight3', 'tight4'];
+  r.classList.remove(...steps);
+  for (const c of steps) { if (sideEl.scrollWidth <= sideEl.clientWidth + 1) break; r.classList.add(c); }
+}
+if (window.ResizeObserver) new ResizeObserver(fitHeader).observe(sideEl);
+new MutationObserver(fitHeader).observe(document.body, {attributes:true, attributeFilter:['class']});
 $('#homeLink').addEventListener('click', e => { e.preventDefault(); if (unlocked()) { ui.dashEdit = false; go('overview'); } });
 
 const app = $('#app');
