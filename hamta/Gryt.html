@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wI9PjB6O/XS72ZPeFXBFqDWfRuTZGbr4JKKFUoDxhmA='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IbJViI577fgwxSfwQQdulMT5ewHUJQMU7mL2CA/jP/s='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -54,6 +54,8 @@ h3{font-size:14px;margin:0 0 8px;letter-spacing:.02em}
 .small{font-size:13px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
+/* Lås upp står till höger även när länken bredvid tar hela raden och knappen hamnar på egen rad (0.1.27). */
+#unlockBtn{margin-left:auto}
 button.btn,label.btn{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;display:inline-block;min-height:36px}
 button.btn:hover,label.btn:hover{background:var(--hover)}
 button.primary{background:#2f6fd0;border-color:#2f6fd0;color:#fff;font-weight:600}
@@ -355,7 +357,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.26 beta';
+const VERSION = '0.1.27 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
