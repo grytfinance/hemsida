@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nAd7WUJ+4comV2Cw7/CANAcBcbY1vl9mXsjVBscZDvQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wI9PjB6O/XS72ZPeFXBFqDWfRuTZGbr4JKKFUoDxhmA='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – budgetapp</title>
@@ -172,6 +172,8 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
   .sec{margin:0 0 0 auto;padding:6px 8px;display:flex;align-items:center;gap:8px;background:none;border:0}
   .sec .sec-h{margin:0}.sec div:not(.sec-h){display:none}.sec .btn{width:auto;margin:0;padding:5px 12px}
   main{margin-left:0;padding:74px 12px 84px}
+  /* Trängsta låsskärmen: sidhuvudet tas bort helt, så att rubriken inte hamnar bakom det och knappen ändå ryms (0.1.26). Kortet säger självt att det är Gryt. */
+  .lock3 .side{display:none}
   .card{overflow-x:auto}.kpi .val{font-size:24px}.hero-t{font-size:19px}
   .bud-row{grid-template-columns:110px 1fr}.bud-val{grid-column:1/-1}}
 /* Smal skärm eller kraftigt förstorad text: sidhuvudet ska rymmas på en rad. fitHeader() i skriptet sätter klasserna
@@ -353,7 +355,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.25 beta';
+const VERSION = '0.1.26 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
