@@ -117,6 +117,7 @@ details p{color:var(--ink2);margin:8px 0 2px;max-width:44em;font-size:16px}
 .get{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
 .get .card{display:flex;flex-direction:column;gap:10px}
 .get .btn{align-self:flex-start}
+.phones{display:grid;gap:16px;align-content:start}
 .soon{font-size:13px;font-family:var(--f-display);letter-spacing:1px;color:var(--warn);border:1px solid rgba(251,179,21,.5);border-radius:999px;padding:2px 10px;align-self:flex-start}
 code{font:13px/1.5 var(--f-mono);background:var(--page);border-radius:4px;padding:1px 5px}
 .sum{font:13px/1.5 var(--f-mono);color:var(--ink2);background:var(--page);border:1px dashed var(--border);border-radius:8px;padding:10px;word-break:break-all}
@@ -296,7 +297,7 @@ footer p{margin:10px 0 0}
         <li><b>Koden är inte öppen än.</b> Vi vill öppna den när licensen är bestämd.</li>
         <li><b>Ingen utomstående har granskat appen.</b> Kontrollerna här ovan visar att appen inte når nätet. Vad den gör med datan på enheten får du än så länge lita på oss om.</li>
         <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen.</li>
-        <li><b>iPhone finns inte än.</b> Den är under arbete.</li>
+        <li><b>iPhone-appen går inte att hämta än.</b> Den är under test och är inte provad på riktiga telefoner hos andra än oss.</li>
         <li><b>Glömmer du både lösenord och återställningskod går datan inte att få tillbaka.</b> Det finns ingen server som kan återställa något.</li>
       </ul>
     </div>
@@ -325,11 +326,19 @@ footer p{margin:10px 0 0}
       <details><summary>Så uppdaterar du till en ny version</summary><p style="font-size:14px">Spara först en säkerhetskopia. Ladda ner den nya filen och lägg den på samma plats och med samma namn som den gamla, så att den ersätter den. Öppna filen och lås upp som vanligt. Ser du välkomstsidan i stället: välj din säkerhetskopia där.</p></details>
       <details><summary>Så kontrollerar du att filen är orörd</summary><p style="font-size:14px">I Windows: öppna PowerShell och skriv <code>Get-FileHash Gryt.html</code>. På Mac och Linux: <code>shasum -a 256 Gryt.html</code>. Raden ska vara densamma som kontrollsumman här ovan. Stora eller små bokstäver spelar ingen roll.</p></details>
     </div>
-    <div class="card">
-      <h3>Android</h3>
-      <span class="soon">KOMMER</span>
-      <p>Appen testas just nu i ett stängt test på Google Play. Vill du vara med och testa? Skriv till oss.</p>
-      <a class="btn" href="mailto:Gryt.Project@proton.me?subject=Testa%20Gryt%20p%C3%A5%20Android">Jag vill testa</a>
+    <div class="phones">
+      <div class="card">
+        <h3>Android</h3>
+        <span class="soon">KOMMER</span>
+        <p>Appen testas just nu i ett stängt test på Google Play. Vill du vara med och testa? Skriv till oss.</p>
+        <a class="btn" href="mailto:Gryt.Project@proton.me?subject=Testa%20Gryt%20p%C3%A5%20Android">Jag vill testa</a>
+      </div>
+      <div class="card" id="iphone">
+        <h3>iPhone</h3>
+        <span class="soon">KOMMER</span>
+        <p>Appen är under test och går inte att hämta än. Den kommer först som testversion i Apples TestFlight och sedan i App Store. Vill du vara med och testa? Skriv till oss.</p>
+        <!--IPHONE--><a class="btn" href="mailto:Gryt.Project@proton.me?subject=Testa%20Gryt%20p%C3%A5%20iPhone">Jag vill testa</a><!--/IPHONE-->
+      </div>
     </div>
   </div>
 </section>
