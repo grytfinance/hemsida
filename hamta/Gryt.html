@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IbJViI577fgwxSfwQQdulMT5ewHUJQMU7mL2CA/jP/s='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fwxfDifv8olGBrJvP3PRZCloz/I7bJSihK8t9Z8Ncy8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gryt Finance – budgetapp</title>
+<title>Gryt Finance – privatekonomiapp</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 20A11 11 0 0 1 23 20Z' fill='%234d94f0'/%3E%3Cpath d='M8.5 20A3.5 3.5 0 0 1 15.5 20Z' fill='%23070d1a'/%3E%3C/svg%3E">
 <style>
 /* Mörkt läge, mörkblått tema */
@@ -233,6 +233,8 @@ table.txlist:has(tr.dayrow) .txdate, table.txlist:has(tr.dayrow) th:first-child{
 .plan{padding:12px 0;border-top:1px solid var(--border)} .plan:first-of-type{border-top:0;padding-top:0}
 .ptrack{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden;margin:8px 0} .ptrack div{height:100%;background:var(--accent);border-radius:5px} .ptrack.done div{background:var(--good)}
 .pline{display:grid;grid-template-columns:1fr 9em auto auto;gap:6px 12px;align-items:center;padding:4px 0} .pline input:not([type=checkbox]){min-width:0;width:100%} .pline .tap{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.calcform{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));max-width:none;align-items:end}.calcform input,.calcform select{width:100%;min-width:0;font-size:15px;padding:9px 10px}
+@media (max-width:600px){.firetab th,.firetab td{padding-left:3px;padding-right:3px}.firetab th.num,.firetab td.num{white-space:normal}}
 .loanform input[type=checkbox]{width:auto;flex:none}
 @media (max-width:600px){.pline{grid-template-columns:1fr auto auto;padding:8px 0;border-top:1px solid var(--border)} .pline input[data-plf=text]{grid-column:1/-1} .pline button.link{min-height:44px}}
 @media (max-width:600px){.trust{grid-template-columns:1fr}.loanform{grid-template-columns:1fr}}
@@ -307,6 +309,23 @@ table.txlist:has(tr.dayrow) .txdate, table.txlist:has(tr.dayrow) th:first-child{
 .flag-fail{color:var(--crit);border-color:var(--crit)} .flag-warn{color:var(--warn);border-color:var(--warn)}
 tr.hl-fail td{background:color-mix(in srgb, var(--crit) 10%, transparent)}
 tr.hl-warn td{background:color-mix(in srgb, var(--warn) 8%, transparent)}
+/* Året framåt och Dela kostnader */
+/* Tolv staplar i rad när de får plats, annars två rader med sex, och fyra rader med tre vid mycket stor text.
+   Räknas på kortets bredd och inte på skärmens, så att det också stämmer när iPhone-skalet förstorar sidan med zoom. */
+.abars{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(clamp(100%/12 - 4px,(400px - 100%)*999,100%/6 - 4px),min((230px - 100%)*999,100%/3 - 4px)),1fr));gap:4px}
+.abars button{font:inherit;font-size:14px;color:var(--ink2);background:none;border:0;border-radius:8px;padding:6px 0;cursor:pointer;min-width:0}
+.abars button:hover{background:var(--hover)} .abars button[aria-pressed=true]{background:var(--surface2);color:var(--ink)}
+.aplot{display:block;position:relative;height:210px}
+.aplot i{position:absolute;left:18%;right:18%;border-radius:4px;background:var(--s1)} .aplot i.n{background:var(--crit)}
+.aplot u{position:absolute;left:0;right:0;height:1px;background:var(--base)}
+.aplot b{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px} .two .card{margin:0}
+.two table tr:last-child td{border-bottom:0} table tr.tot td{font-weight:600}
+.fform{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:end;margin-top:12px}
+.fform label{display:grid;gap:4px;font-size:13px;color:var(--ink2)} .fform input:not([type=checkbox]),.fform select{width:100%;min-width:0}
+.fform label.wide{grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--ink)}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.abars{gap:4px 0}.abars button{font-size:12px}.aplot b{font-size:11px}.fform{grid-template-columns:1fr 1fr}.fform label:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -316,12 +335,15 @@ tr.hl-warn td{background:color-mix(in srgb, var(--warn) 8%, transparent)}
   <nav aria-label="Meny">
     <button data-view="overview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Översikt</button>
     <button data-view="year"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>År</button>
+    <button data-view="ahead"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V10M16 20v-4"/><path d="M14 5h7M18 2l3 3-3 3"/></svg>Året framåt</button>
     <button data-view="tx"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Transaktioner</button>
     <button data-view="budget"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Budget</button>
     <button data-view="plans"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>Sparmål</button>
     <button data-view="subs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Abonnemang</button>
+    <button data-view="share"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.5 2.4-6 5.5-6s5.500 2.500 5.500 6M15.500 14.200c3.300-.7 6 1.600 6 5.300"/></svg>Dela kostnader</button>
     <button data-view="loans"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Lån</button>
     <button data-view="worth"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Förmögenhet</button>
+    <button data-view="calc"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 7h7M9 12h.01M12 12h.01M15 12h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01"/></svg>Kalkylator</button>
     <div class="navsep"></div>
     <button data-view="import"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Importera</button>
     <button data-view="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Regler &amp; data</button>
@@ -357,7 +379,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.27 beta';
+const VERSION = '0.1.28 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -549,7 +571,7 @@ const RULES_V1 = [
 ].map(([match,cat]) => ({match, cat}));
 
 /* ---------- lagring ---------- */
-function fresh(){ return {v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], plans:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}; }
+function fresh(){ return {v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], plans:[], future:[], share:null, buffer:null, deals:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}; }
 function ensure(s){
   if (!Array.isArray(s.categories)) s.categories = structuredClone(DEFAULT_CATS);
   if (!Array.isArray(s.rules)) s.rules = [];
@@ -575,6 +597,12 @@ function ensure(s){
   if (!Array.isArray(s.loans)) s.loans = [];
   if (!Array.isArray(s.assets)) s.assets = [];
   if (!Array.isArray(s.plans)) s.plans = [];
+  if (!Array.isArray(s.future)) s.future = [];
+  if (!Array.isArray(s.deals)) s.deals = [];
+  // Inga hjälpfunktioner här: ensure() körs också vid start, innan de är definierade.
+  if (!s.buffer || typeof s.buffer !== 'object') s.buffer = {extra:0, goal:3};
+  s.buffer.accts = Object.assign(Object.create(null), s.buffer.accts);
+  s.share = cleanShare(s.share);
   if (!s.balances || typeof s.balances !== 'object' || Array.isArray(s.balances)) s.balances = {};
   // Uppslag med text från bankfilen som nyckel (t.ex. "constructor" eller "__proto__") får aldrig träffa
   // JavaScripts inbyggda egenskaper. Därför används objekt utan prototyp.
@@ -1460,7 +1488,7 @@ async function handleFiles(files){
 function viewWelcome(){
   return `<section class="card welcome">
     <h2>Välkommen till Gryt</h2>
-    <p class="appsub">Gryt Finance · budgetapp</p>
+    <p class="appsub">Gryt Finance · hela din ekonomi</p>
     <p><b>Din budget, och bara din.</b> ${ON_PHONE ? 'Gryt körs helt i appen på din telefon.' : 'Gryt körs helt i den här filen på din dator.'} Det finns ingen server och inget konto, och vi som gör Gryt kan inte se något.</p>
     <div class="trust">
       <div><b>Krypterat</b>AES-256 med ditt eget lösenord. Bara du kan låsa upp.</div>
@@ -1544,7 +1572,7 @@ function viewLocked(){
     <svg class="vault" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="28" width="44" height="30" rx="6" fill="#152341" stroke="#4d94f0" stroke-width="2.5"/>
       <path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="#4d94f0" stroke-width="2.5"/><circle cx="32" cy="41" r="4" fill="#4d94f0"/><path d="M32 45v6" stroke="#4d94f0" stroke-width="2.5"/></svg>
     <h2>Gryt är låst</h2>
-    <p class="appsub">Gryt Finance · budgetapp</p>
+    <p class="appsub">Gryt Finance · hela din ekonomi</p>
     ${ui.lockInfo ? `<p class="notice small" role="status">${esc(ui.lockInfo)}</p>` : ''}
     ${!code && bioState() === 'on' ? `<p style="margin:0 0 14px"><button type="button" class="btn primary" data-act="biounlock">${ON_IOS ? 'Lås upp med Face ID, Touch ID eller kod' : 'Lås upp med fingeravtryck eller PIN'}</button></p>` : ''}
     <p class="muted">Din data är krypterad. ${code ? 'Skriv din återställningskod.' : (bioState() === 'on' ? 'Du kan också skriva ditt lösenord.' : 'Skriv ditt lösenord för att låsa upp.')}</p>
@@ -1831,6 +1859,8 @@ function viewOverview(){
       <p class="small" style="margin:8px 0 0">Målen behöver tillsammans <b>${kr(ps.demand)} i månaden</b>${g ? (ps.demand <= g + 0.5 ? `, och det ryms i sparmålet på ${kr(g)}` : `, <span class="neg">${kr(ps.demand - g)} mer än sparmålet på ${kr(g)}</span>`) : ''}.
         <button class="link" data-goto="plans">${ps.rows.length > 4 ? `Visa alla ${ps.rows.length} mål` : 'Öppna Sparmål'}</button></p></section>`;
   }
+  if (want('ahead')) B.ahead = aheadCard();
+  if (want('share')) B.share = shareCard();
   if (want('worth')) {
     const w = worthAt(curYM()), has = Object.keys(S.balances).length || (S.assets || []).length || (S.loans || []).length;
     B.worth = has ? `<section class="card"><h2>Nettoförmögenhet</h2><div class="kpis" style="margin:0 0 8px">
@@ -1863,12 +1893,14 @@ const DASH_BLOCKS = [
   ['subs',    'Abonnemang'],
   ['loans',   'Lån'],
   ['worth',   'Nettoförmögenhet'],
+  ['ahead',   'Året framåt'],
+  ['share',   'Dela kostnader'],
 ];
 const DASH_IDS = DASH_BLOCKS.map(b => b[0]);
 // Kort från de andra flikarna är dolda tills man väljer att visa dem, så att översikten inte växer av sig själv.
-const DASH_OPTIONAL = ['year', 'recent', 'subs', 'loans', 'worth'];
+const DASH_OPTIONAL = ['year', 'recent', 'subs', 'loans', 'worth', 'ahead', 'share'];
 // Vilket kort varje flik kan lägga på översikten
-const VIEW_CARD = {year:'year', tx:'recent', subs:'subs', loans:'loans', worth:'worth'};
+const VIEW_CARD = {year:'year', tx:'recent', subs:'subs', loans:'loans', worth:'worth', ahead:'ahead', share:'share'};
 function dashLayout(){
   const d = S.dash && typeof S.dash === 'object' ? S.dash : {};
   const order = (Array.isArray(d.order) ? d.order : []).filter((id, i, a) => DASH_IDS.includes(id) && a.indexOf(id) === i);
@@ -2014,7 +2046,7 @@ function viewSubs(){
       <div class="sub">${act.some(s => s.hike) ? '+' + kr(act.filter(s => s.hike).reduce((a,s) => a + (s.hike.to - s.hike.from) * (s.freq === 'm' ? 12 : 1), 0)) + ' om året' : 'inga hittade'}</div></div></div>`;
   const tips = smartTips();
   if (tips.length) h += `<section class="card"><h2>💡 Smarta tips</h2>${tipList(tips)}</section>`;
-  h += `<section class="card"><h2>Abonnemang och tjänster</h2>
+  h += dealsCard() + `<section class="card"><h2>Abonnemang och tjänster</h2>
     <p class="muted small">Gryt hittar dragningar som kommer ungefär varje månad eller varje år med liknande belopp. ${TAP} på ett namn för att se dragningarna.
     Kostnaden per år räknas på det senaste beloppet.</p>
     ${subs.length ? table(subs) : '<p class="muted">Inga hittade ännu. Det behövs oftast minst 2–3 månader med data.</p>'}</section>
@@ -2061,7 +2093,7 @@ function cleanAsset(a){
   const value = Math.round(clampNum(a.value, 0, 1e10));
   if (!Object.keys(hist).length) hist[curYM()] = value;
   return {id: String(a.id || b64(rnd(6))).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'x' + Date.now(),
-    name: String(a.name || ASSET_KINDS[kind]).trim().slice(0, 40) || ASSET_KINDS[kind], kind, value, hist};
+    name: String(a.name || ASSET_KINDS[kind]).trim().slice(0, 40) || ASSET_KINDS[kind], kind, value, hist, ...(+a.paid > 0 ? {paid: Math.round(clampNum(a.paid, 0, 1e10))} : {})};
 }
 function cleanBalances(b){
   const out = {};
@@ -2235,6 +2267,342 @@ function viewLoans(){
   return h;
 }
 
+/* ---------- Betalfunktioner med gratisvy ----------
+   Under betan är allt öppet. När försäljningen börjar sätts PAID_OPEN till false. Då visar Året framåt och Dela kostnader
+   ett riktigt resultat ur egna siffror gratis, och resten med betalversionen. Det som redan är inlagt ligger kvar.
+   Telefonernas betalversioner är inte byggda: en licenskod gäller aldrig där, så de behöver ett eget villkor här. */
+const PAID_OPEN = true;
+const paidOk = () => PAID_OPEN || licOk;
+const paidOffer = points => `<section class="card"><h2>Med betalversionen ser du också</h2><ul style="margin:0 0 10px;padding-left:20px">${points.map(p => `<li>${p}</li>`).join('')}</ul>
+  <p class="small muted" style="margin:0">Ett engångsköp, inget abonnemang.${ON_PHONE ? '' : ' Har du en licenskod klistrar du in den under <button class="link" data-goto="settings">Regler &amp; data</button>.'}</p></section>`;
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Året framåt ----------
+   Prognos för de kommande tolv månaderna ur bankfilerna: vanlig inkomst, fasta räkningar, abonnemang, vardagen och större utgifter.
+   Årsräkningar som Gryt har sett två gånger hittas av recurring(). Andra lägger man in själv (S.future), helst genom att
+   peka ut betalningen från i fjol (tx), så att den inte räknas både där och i vardagens snitt. */
+function cleanFuture(f){
+  if (!f || typeof f !== 'object' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(f.ym)) return null;
+  const amount = Math.round(clampNum(f.amount, 0, 1e8)); if (!amount) return null;
+  return {id: String(f.id || b64(rnd(6))).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'x' + Date.now(),
+    name: String(f.name || '').trim().slice(0, 40) || 'Större utgift', amount, ym: f.ym, yearly: !!f.yearly, ...(+f.tx > 0 ? {tx: +f.tx} : {})};
+}
+const autoFutureName = t => cap(merchantKey(t.text) || norm(t.text)).slice(0, 40);
+// Samma kalendermånad inom de kommande tolv månaderna.
+function nextSameMonth(ym){ const s = ymIndex(curYM()) + 1; return ymFromIdx(s + (((ymIndex(ym) - s) % 12) + 12) % 12); }
+function aheadBase(){
+  const now = curYM(); let ms = months().filter(m => m < now);
+  const days = m => S.tx.filter(t => t.date.startsWith(m)).map(t => +t.date.slice(8, 10));
+  // En halv månad i början eller slutet av bankfilerna skulle dra ner snittet.
+  if (ms.length > 2 && Math.max(...days(ms[ms.length - 1])) < 25) ms = ms.slice(0, -1);
+  if (ms.length > 2 && Math.min(...days(ms[0])) > 7) ms = ms.slice(1);
+  return ms.slice(-12);
+}
+function aheadCalc(){
+  const base = aheadBase(); if (base.length < 2) return {base};
+  const rec = recurring(), act = rec.filter(s => s.active), keys = new Set(rec.map(s => s.key)), linked = new Set(S.future.map(f => f.tx).filter(Boolean)), inBase = new Set(base);
+  let day = 0; const incs = Object.fromEntries(base.map(m => [m, 0])), cand = {};
+  for (const t of S.tx) {
+    const m = t.date.slice(0, 7); if (!inBase.has(m)) continue;
+    let exp = 0; for (const p of parts(t)) { const ty = catByName(p.cat)?.type; if (ty === 'income') incs[m] += p.amount; else if (ty === 'expense') exp -= p.amount; }
+    if (!exp || linked.has(t.id)) continue;
+    const k = merchantKey(t.text); if (t.amount < 0 && k && keys.has(k)) continue;
+    day += exp;
+    if (exp >= 1000) (cand[k || norm(t.text)] = cand[k || norm(t.text)] || []).push(t);
+  }
+  const sum = l => l.reduce((a, s) => a + s.amt, 0), monthly = act.filter(s => s.freq === 'm');
+  const inc = median(Object.values(incs)), bills = sum(monthly.filter(s => s.kind === 'bill')), subs = sum(monthly.filter(s => s.kind === 'sub'));
+  day = Math.max(0, day / base.length);
+  const usual = inc - bills - subs - day, s0 = ymIndex(curYM()) + 1;
+  const items = act.filter(s => s.freq === 'y').map(s => ({name: s.name, amount: s.amt, ym: nextSameMonth(s.last.slice(0, 7)), key: s.key}));
+  for (const f of S.future) {
+    if (f.tx && keys.has(merchantKey(S.tx.find(t => t.id === f.tx)?.text || ''))) continue;   // Gryt hittar den själv nu
+    const ym = f.yearly ? nextSameMonth(f.ym) : f.ym; if (ymIndex(ym) < s0 || ymIndex(ym) > s0 + 11) continue;
+    items.push({name: f.name, amount: f.amount, ym, own: f.id, yearly: f.yearly});
+  }
+  const rows = Array.from({length: 12}, (_, i) => { const ym = ymFromIdx(s0 + i), it = items.filter(x => x.ym === ym), big = it.reduce((a, x) => a + x.amount, 0); return {ym, items: it, big, left: usual - big}; });
+  const total = items.reduce((a, x) => a + x.amount, 0);
+  return {base, inc, bills, subs, day, usual, rows, items, total, year: usual * 12 - total,
+    worst: rows.reduce((a, r) => r.left < a.left ? r : a),
+    cands: Object.values(cand).filter(l => l.length === 1).map(l => l[0]).sort((a, b) => a.amount - b.amount).slice(0, 6)};
+}
+const aheadNone = () => `<section class="card"><h2>Året framåt</h2><p>Gryt räknar ut vad som blir kvar varje månad det närmaste året. Det behövs minst två hela månader i bankfilerna, gärna ett år.</p>
+  <button class="btn primary" data-goto="import">Importera fler månader</button></section>`;
+const aheadHero = a => a.usual < 0 ? ['fail', `En vanlig månad går ${kr(-a.usual)} back`] : a.worst.left < 0 ? ['warn', `${capFirst(ymLabel(a.worst.ym))} går ${kr(-a.worst.left)} back`] : ['', 'Alla månader går ihop'];
+function aheadCard(){
+  const a = aheadCalc(); if (!a.rows) return aheadNone();
+  const [k, t] = aheadHero(a);
+  return `<section class="card"><h2>Året framåt</h2>${paidOk() ? `<p style="margin:0 0 8px"><b class="${k ? 'neg' : 'pos'}">${esc(t)}.</b> Större utgifter det närmaste året: ${kr(a.total)}.</p>`
+    : a.total ? `<p style="margin:0 0 8px">Din dyraste månad blir <b>${esc(ymLabel(a.worst.ym))}</b>.</p>` : ''}<p class="small" style="margin:0"><button class="link" data-goto="ahead">Öppna Året framåt</button></p></section>`;
+}
+function viewAhead(){
+  const a = aheadCalc(); if (!a.rows) return aheadNone();
+  const minus = v => v > 0 ? kr(-v) : kr(0), next = a.rows[0];
+  if (!paidOk()) return `<section class="card hero"><h2>Året framåt</h2>${a.total ? `<div class="hero-t">Din dyraste månad blir ${esc(ymLabel(a.worst.ym))}, med ${kr(a.worst.big)} i större utgifter</div>` : '<div class="hero-t">Inga större utgifter hittade ännu</div>'}
+      <div class="hero-s muted">Räknat på dina egna bankfiler.</div></section>
+    <section class="card"><h2>Räkningar i ${esc(ymLabel(next.ym))}</h2><table><tr><td>Fasta räkningar</td><td class="num">${kr(a.bills)}</td></tr><tr><td>Abonnemang</td><td class="num">${kr(a.subs)}</td></tr>
+      ${next.items.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${kr(x.amount)}</td></tr>`).join('')}<tr class="tot"><td>Totalt</td><td class="num">${kr(a.bills + a.subs + next.big)}</td></tr></table></section>
+    ${paidOffer(['Vad som är kvar varje månad det närmaste året', 'Vilka större räkningar som kommer, och när', 'Hur mycket du behöver lägga undan i månaden'])}`;
+  const sel = a.rows.find(r => r.ym === ui.aheadSel) || a.worst, [k, title] = aheadHero(a), demand = plansSummary().demand;
+  const hi = Math.max(1, ...a.rows.map(r => r.left)), lo = Math.min(0, ...a.rows.map(r => r.left)), R = hi - lo, y = v => 20 + (hi - v) / R * 170;
+  const th = v => new Intl.NumberFormat('sv-SE', {maximumFractionDigits: Math.abs(v) >= 1e5 ? 0 : 1}).format(v / 1000);
+  let h = `<section class="card hero ${k ? 'hero-' + k : ''}"><h2>Året framåt</h2>${paidNote()}<div class="hero-t">${esc(title)}</div>
+    ${a.total ? `<div class="hero-s">Lägg undan i snitt <b>${kr(Math.ceil(a.total / 120) * 10)} i månaden</b> till årets större utgifter.</div>` : ''}
+    ${demand > 0 ? `<div class="hero-s">Dina sparmål behöver ${kr(demand)} i månaden. I snitt blir det ${kr(a.year / 12)} kvar.</div>` : ''}</section>
+  <div class="kpis"><div class="kpi"><div class="lbl">Kvar en vanlig månad</div><div class="val ${a.usual < 0 ? 'neg' : ''}">${kr(a.usual)}</div><div class="sub">utan större utgifter</div></div>
+    <div class="kpi"><div class="lbl">Större utgifter</div><div class="val">${kr(a.total)}</div><div class="sub">${a.items.length} st på tolv månader</div></div>
+    <div class="kpi"><div class="lbl">Kvar på tolv månader</div><div class="val ${a.year < 0 ? 'neg' : ''}">${kr(a.year)}</div><div class="sub">om vardagen kostar som förut</div></div></div>
+  <section class="card"><h2>Kvar varje månad, tusen kronor</h2><div class="abars">${a.rows.map(r => `<button data-act="aheadsel" data-ym="${r.ym}" aria-pressed="${r === sel}" aria-label="${esc(ymLabel(r.ym))}, ${kr(r.left)} kvar">
+      <span class="aplot"><u style="top:${y(0)}px"></u><i class="${r.left < 0 ? 'n' : ''}" style="top:${y(Math.max(0, r.left))}px;height:${Math.max(2, Math.abs(r.left) / R * 170)}px"></i><b style="top:${r.left < 0 ? y(r.left) + 1 : y(r.left) - 20}px">${th(r.left)}</b></span>${ymShort(r.ym)}</button>`).join('')}</div>
+    <p class="small muted" style="margin:10px 0 0">${TAP} på en månad för att se vad den består av.</p></section>
+  <div class="two"><section class="card"><h2>${esc(capFirst(ymLabel(sel.ym)))}</h2><table>
+      <tr><td>Vanlig inkomst</td><td class="num">${kr(a.inc)}</td></tr><tr><td>Fasta räkningar</td><td class="num">${minus(a.bills)}</td></tr><tr><td>Abonnemang</td><td class="num">${minus(a.subs)}</td></tr>
+      <tr><td>Vardagen, i snitt</td><td class="num">${minus(a.day)}</td></tr><tr><td>Större utgifter</td><td class="num">${minus(sel.big)}</td></tr>
+      <tr class="tot"><td>Kvar</td><td class="num ${sel.left < 0 ? 'neg' : 'pos'}">${kr(sel.left)}</td></tr></table></section>
+    <section class="card"><h2>Större utgifter i ${esc(ymLabel(sel.ym))}</h2>${sel.items.length ? `<table>${sel.items.map(x => `<tr><td>${esc(x.name)}<div class="small muted">${x.own ? 'Inlagd själv' + (x.yearly ? ', varje år' : ', en gång') : 'Hittad i bankfilen'}</div></td><td class="num">${kr(x.amount)}
+      ${x.own ? `<div><button class="link danger small" data-act="futdel" data-id="${esc(x.own)}" aria-label="Ta bort ${esc(x.name)}">Ta bort</button></div>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted" style="margin:0">Inga.</p>'}</section></div>`;
+  if (a.cands.length) h += `<section class="card"><h2>Kommer de här igen?</h2><p class="small muted" style="margin:0 0 8px">Större betalningar som bara syns en gång i bankfilerna. Kommer de varje år, lägg in dem så hamnar de i rätt månad i stället för i vardagen.</p>
+    <table>${a.cands.map(t => `<tr><td>${esc(autoFutureName(t))}<div class="small muted">${esc(dayShort(t.date))}</div></td><td class="num">${kr(-t.amount)}</td><td class="num"><button class="btn small" data-act="futlink" data-id="${t.id}" aria-label="${esc(autoFutureName(t))} kommer varje år">Varje år</button></td></tr>`).join('')}</table></section>`;
+  return h + `<section class="card"><h2>Lägg till en större utgift</h2><p class="small muted" style="margin:0">Till exempel semester, tandläkare eller julklappar. Gryt hittar årsräkningar själv först när de har dragits två gånger.</p>
+    <div class="fform"><label>Namn<input id="fuName" maxlength="40" placeholder="t.ex. Tandläkare"></label><label>Månad<select id="fuYm">${a.rows.map(r => `<option value="${r.ym}" ${r === sel ? 'selected' : ''}>${esc(ymLabel(r.ym))}</option>`).join('')}</select></label>
+      <label>Kronor<input id="fuAmt" inputmode="decimal"></label><label class="wide"><input type="checkbox" id="fuYearly"> Kommer varje år</label></div>
+    <p class="neg small" id="fuErr" role="alert"></p><button class="btn primary" data-act="futadd">Lägg till</button></section>
+    <p class="small muted">Prognosen bygger på ${a.base.length} månader, ${esc(ymLabel(a.base[0]))} till ${esc(ymLabel(a.base[a.base.length - 1]))}, och det du själv lagt in. Den räknar med samma inkomst och vardag framöver. Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning.</p>`;
+}
+function addFuture(){
+  const amount = clampNum($('#fuAmt').value, 0, 1e8), name = $('#fuName').value.trim();
+  if (!name || Math.round(amount) < 1) { $('#fuErr').textContent = 'Fyll i ett namn och ett belopp i kronor.'; return $(name ? '#fuAmt' : '#fuName').focus(); }
+  if (S.future.length >= 100) return;
+  const f = cleanFuture({name, amount, ym: $('#fuYm').value, yearly: $('#fuYearly').checked}); if (!f) return;
+  S.future.push(f); ui.aheadSel = f.ym; ui.flash = `${f.name} är inlagd i ${ymLabel(f.ym)}.`; save(); render(); $('#fuName')?.focus();
+}
+
+/* ---------- Buffert ----------
+   Hur många månader pengarna räcker om alla inkomster försvinner. Kontona väljs själv, resten räknas ur bankfilerna. Gratis. */
+function cleanBuffer(b){
+  const o = b && typeof b === 'object' ? b : {};
+  return {accts: Object.assign(Object.create(null), Object.fromEntries(Object.entries(o.accts && typeof o.accts === 'object' ? o.accts : {}).filter(([, v]) => v === true).slice(0, 50).map(([k]) => [k.slice(0, 60), true]))),
+    extra: Math.round(clampNum(o.extra, 0, 1e10)), goal: Math.round(clampNum(o.goal ?? 3, 1, 24))};
+}
+function bufferCalc(){
+  const b = S.buffer, ms = aheadBase(), cost = ms.length ? ms.reduce((a, m) => a + summarize(m).exp, 0) / ms.length : 0;
+  const have = b.extra + Object.keys(b.accts).reduce((a, k) => a + Math.max(0, balanceAt(k, curYM()) ?? 0), 0);
+  return {ms, cost, have, months: cost > 0 ? have / cost : null, left: Math.max(0, cost * b.goal - have)};
+}
+function bufferCard(){
+  const b = S.buffer, c = bufferCalc(), n1 = v => new Intl.NumberFormat('sv-SE', {maximumFractionDigits: 1}).format(Math.floor(v * 10 + 1e-9) / 10);
+  if (!c.ms.length) return '';
+  const accts = Object.keys(S.balances).sort(), ok = c.months !== null && c.left <= 0, part = c.cost > 0 ? Math.min(1, c.have / (c.cost * b.goal)) : 0;
+  return `<section class="card" id="bufferCard"><h2>Buffert</h2>
+    <p style="margin:0"><b>${c.have <= 0 ? 'Välj vilka pengar som är er buffert.' : c.months === null ? kr(c.have) : `Räcker i ${n1(c.months)} månader`}</b>${c.have > 0 && c.months !== null ? ` om inga inkomster kommer in. ${kr(c.have)} mot ${kr(c.cost)} i utgifter per månad.` : ''}</p>
+    <div class="ptrack${ok ? ' done' : ''}" role="img" aria-label="${Math.round(part * 100)} procent av målet"><div style="width:${Math.round(part * 100)}%"></div></div>
+    <p class="small muted" style="margin:0 0 10px">${ok ? 'Målet är nått.' : c.cost > 0 ? `${kr(c.left)} kvar till målet.` : ''} Utgifterna är snittet av ${c.ms.length} ${c.ms.length === 1 ? 'månad' : 'månader'}.</p>
+    <div class="row">${accts.map(a => `<label class="chip"><input type="checkbox" data-bufacct="${esc(a)}" ${b.accts[a] ? 'checked' : ''}> ${esc(a)} (${kr(balanceAt(a, curYM()) ?? 0)})</label>`).join('')}</div>
+    <div class="fform" style="grid-template-columns:1fr 1fr;max-width:460px"><label style="grid-column:auto">${accts.length ? 'Andra pengar, kronor' : 'Pengar i bufferten, kronor'}<input data-buf="extra" inputmode="decimal" value="${b.extra || ''}"></label><label>Mål, månader<input data-buf="goal" inputmode="numeric" value="${b.goal}"></label></div></section>`;
+}
+
+/* ---------- Avtal ----------
+   Försäkringar, el, mobil och annat med slutdatum. Gryt säger till i tid, och en påminnelse kan läggas i kalendern. */
+const DEAL_KINDS = {forsakring:'Försäkring', el:'El', mobil:'Mobil', bredband:'Bredband', ovrigt:'Övrigt'};
+function cleanDeal(d){
+  if (!d || typeof d !== 'object' || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d.end)) return null;
+  const kind = Object.hasOwn(DEAL_KINDS, d.kind) ? d.kind : 'ovrigt';
+  return {id: String(d.id || b64(rnd(6))).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'x' + Date.now(), kind,
+    name: String(d.name || '').trim().slice(0, 40) || DEAL_KINDS[kind], cost: Math.round(clampNum(d.cost, 0, 1e7)), end: d.end, notice: Math.round(clampNum(d.notice, 0, 12))};
+}
+// Sista dagen att säga upp: slutdatumet minus uppsägningstiden. Finns inte dagen i den månaden gäller månadens sista dag.
+function dealLast(d){
+  const i = ymIndex(d.end.slice(0, 7)) - d.notice, ym = ymFromIdx(i), max = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+  return `${ym}-${p2(Math.min(+d.end.slice(8, 10), max))}`;
+}
+function dealStatus(d){
+  const now = todayISO(), last = dealLast(d), days = Math.round((dOf(last) - dOf(now)) / 864e5);
+  if (d.end < now) return {k: 'warn', icon: '…', txt: 'Datumet har passerat, uppdatera det'};
+  if (days < 0) return {k: 'warn', icon: '⚠', txt: 'Sista dagen att säga upp har passerat'};
+  return days <= 45 ? {k: 'warn', icon: '⏱', txt: days === 0 ? 'Säg upp i dag om du vill byta' : `${days} ${days === 1 ? 'dag' : 'dagar'} kvar att säga upp`} : {k: 'ok', icon: '✓', txt: `Säg upp senast ${dayShort(last)}`};
+}
+function dealsCard(){
+  const list = [...S.deals].sort((a, b) => dealLast(a).localeCompare(dealLast(b))), soon = list.filter(d => dealStatus(d).k === 'warn').length;
+  if (!paidOk()) return `<section class="card"><h2>Avtal</h2><p style="margin:0">${list.length ? `Du har ${list.length} avtal inlagda.${soon ? ` ${soon} behöver ses över nu.` : ''}` : 'Försäkringar, el och mobil med slutdatum, och en påminnelse innan det är för sent att byta.'}</p><p class="small muted">Ingår i betalversionen.</p></section>`;
+  return `<section class="card" id="dealsCard"><h2>Avtal</h2>${paidNote()}<p class="small muted" style="margin:0 0 8px">Försäkringar, el, mobil och annat som förnyas eller binder dig. Gryt säger till i tid så att du hinner jämföra.</p>
+    ${list.length ? `<table>${list.map(d => `<tr><td><b>${esc(d.name)}</b><div class="small muted">${DEAL_KINDS[d.kind]} · till ${esc(dayShort(d.end))}${d.cost ? ' · ' + kr(d.cost) + ' i månaden' : ''}</div><div style="white-space:normal">${stHtml(dealStatus(d)).replace('class="st ', 'style="white-space:normal" class="st ')}</div></td>
+      <td class="num"><div><button class="link small" data-act="dealics" data-id="${esc(d.id)}" aria-label="Påminnelse för ${esc(d.name)}">Påminnelse</button></div><div><button class="link danger small" data-act="dealdel" data-id="${esc(d.id)}" aria-label="Ta bort ${esc(d.name)}">Ta bort</button></div></td></tr>`).join('')}</table>` : ''}
+    <div class="fform"><label>Namn<input id="deName" maxlength="40" placeholder="t.ex. Hemförsäkring"></label><label>Typ<select id="deKind">${Object.entries(DEAL_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><label>Kronor per månad<input id="deCost" inputmode="decimal" placeholder="valfritt"></label>
+      <label>Gäller till<input type="date" id="deEnd"></label><label>Uppsägningstid<select id="deNotice">${[0, 1, 2, 3, 6].map(n => `<option value="${n}" ${n === 1 ? 'selected' : ''}>${n ? n + (n === 1 ? ' månad' : ' månader') : 'Ingen'}</option>`).join('')}</select></label></div>
+    <p class="neg small" id="deErr" role="alert"></p><button class="btn" data-act="dealadd">Lägg till avtal</button></section>`;
+}
+function addDeal(){
+  const d = cleanDeal({name: $('#deName').value, kind: $('#deKind').value, cost: $('#deCost').value, end: $('#deEnd').value, notice: $('#deNotice').value});
+  if (!d) { $('#deErr').textContent = 'Fyll i vilket datum avtalet gäller till.'; return $('#deEnd').focus(); }
+  if (S.deals.length >= 100) return;
+  S.deals.push(d); save(); render(); $('#deName')?.focus();
+}
+// En kalenderfil med en påminnelse kl. 19. Inga belopp eller namn i den – kalendrar synkas ofta till molnet.
+function reminderFile(file, d, title, text){
+  const now = new Date(); if (d <= now) d = new Date(now.getTime() + 864e5); d.setHours(19, 0, 0, 0);
+  const loc = x => `${x.getFullYear()}${p2(x.getMonth()+1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
+  return downloadFile(file, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gryt//Gryt beta//SV', 'BEGIN:VEVENT', `UID:${b64(rnd(12)).replace(/[^A-Za-z0-9]/g, '')}@gryt`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART:${loc(d)}`, 'DURATION:PT15M', `SUMMARY:${title}`, `DESCRIPTION:${text}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n', 'text/calendar');
+}
+function dealReminder(d){
+  const at = dOf(dealLast(d)); at.setDate(at.getDate() - 30);
+  return reminderFile('gryt-avtal.ics', at, 'Ett avtal går snart ut', 'Ett av dina avtal förnyas eller går ut snart. Jämför priser innan det är för sent att säga upp. Detaljerna finns i Gryt.');
+}
+
+/* ---------- Sparande och pension ----------
+   Fonder, aktier och pension ur S.assets. Värdet och det insatta skriver man in själv; Gryt hämtar aldrig kurser. */
+function investCalc(){
+  const list = (S.assets || []).filter(a => a.kind === 'fonder' || a.kind === 'pension'), sum = f => list.filter(f).reduce((s, a) => s + a.value, 0);
+  const known = list.filter(a => a.paid > 0), paid = known.reduce((s, a) => s + a.paid, 0), gain = known.reduce((s, a) => s + a.value - a.paid, 0);
+  return {list, total: sum(() => true), funds: sum(a => a.kind === 'fonder'), pension: sum(a => a.kind === 'pension'), known: known.length, paid, gain};
+}
+function investCard(){
+  const c = investCalc();
+  if (!c.list.length) return `<section class="card"><h2>Sparande och pension</h2><p class="muted" style="margin:0">Lägg till dina fonder, aktier eller din pension under Bostad och andra tillgångar, så följer Gryt hur de utvecklas. Pensionen kan du skriva av från minPension.</p></section>`;
+  const keys = [...new Set(c.list.flatMap(a => Object.keys(a.hist)))].sort(), now = curYM(), ms = [];
+  if (keys.length) for (let i = Math.max(ymIndex(keys[0]), ymIndex(now) - 59); i <= ymIndex(now); i++) ms.push(ymFromIdx(i));
+  const sgn = v => `<span class="${v < 0 ? 'neg' : 'pos'}">${signKr(v)}</span>`;
+  return `<section class="card" id="investCard"><h2>Sparande och pension</h2>
+    <div class="kpis" style="margin:0 0 10px"><div class="kpi"><div class="lbl">Fonder och aktier</div><div class="val">${krM(c.funds)}</div></div><div class="kpi"><div class="lbl">Pension</div><div class="val">${krM(c.pension)}</div></div>
+      ${c.known ? `<div class="kpi"><div class="lbl">Utveckling</div><div class="val ${c.gain < 0 ? 'neg' : 'pos'}">${signKr(c.gain)}</div><div class="sub">${pct(c.gain, c.paid)} på det insatta</div></div>` : ''}</div>
+    ${ms.length > 1 ? lineSvg(ms, [{name: 'Sparande och pension', cls: 'l1', vals: ms.map(m => c.list.reduce((s, a) => s + assetAt(a, m), 0))}], 'Sparande och pension per månad', false) : ''}
+    ${c.list.map(a => `<div class="plan"><div class="row"><b>${esc(a.name)}</b><span class="muted small">${pct(a.value, c.total)} av sparandet</span><span class="spacer"></span><b>${kr(a.value)}</b></div>
+      <div class="row small"><label>Insatt totalt <input data-assetpaid="${esc(a.id)}" inputmode="decimal" value="${a.paid || ''}" placeholder="kronor" style="width:130px"></label>${a.paid > 0 ? `<span>${sgn(a.value - a.paid)} (${pct(a.value - a.paid, a.paid)})</span>` : ''}</div></div>`).join('')}
+    <p class="small muted">Ändra värdet nedan och det insatta här när du har satt in eller tagit ut pengar. Gryt hämtar aldrig kurser, för då skulle appen behöva nätet.</p>
+    ${c.total > 0 ? `<div class="row">${c.funds ? `<button class="btn" data-act="firefrom" data-cap="${c.funds}">Räkna FIRE på fonder och aktier</button>` : ''}${c.pension ? `<button class="btn" data-act="firefrom" data-cap="${c.total}">Räkna FIRE med pension</button>` : ''}</div>${c.pension ? '<p class="small muted">Pensionspengar går inte att ta ut hur tidigt som helst. Kontrollera åldern för varje pension.</p>' : ''}` : ''}</section>`;
+}
+
+/* ---------- Årsrapport ----------
+   En fristående sida utan skript som går att spara, öppna och skriva ut. Den är inte krypterad, och det står vid knappen. */
+function yearReport(y){
+  const ms = months().filter(m => m.startsWith(y)), prev = months().filter(m => m.startsWith(String(+y - 1)) && ms.some(c => c.slice(5) === m.slice(5)));
+  const cur = ms.filter(m => prev.some(p => p.slice(5) === m.slice(5))), S1 = l => l.map(summarize), tot = (l, k) => l.reduce((a, s) => a + s[k], 0);
+  const a = S1(ms), same = S1(cur), old = S1(prev), inc = tot(a, 'inc'), exp = tot(a, 'exp'), by = (l, c) => l.reduce((s, x) => s + catValue(c, x.by), 0);
+  const cats = S.categories.filter(c => c.type === 'expense').map(c => ({n: c.name, v: by(a, c), d: by(same, c) - by(old, c)})).filter(c => Math.abs(c.v) >= 0.5).sort((p, q) => q.v - p.v);
+  const end = y === curYM().slice(0, 4) ? curYM() : y + '-12', w = worthAt(end), hasW = Object.keys(S.balances).length || S.assets.length || S.loans.length;
+  const big = S.tx.filter(t => t.date.startsWith(y) && t.amount < 0 && catByName(catOf(t))?.type === 'expense').sort((p, q) => p.amount - q.amount).slice(0, 5);
+  const row = (l, ...v) => `<tr><td>${l}</td>${v.map(x => `<td>${x}</td>`).join('')}</tr>`;
+  return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Årsrapport ${y}</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;color:#14203a;background:#fff;max-width:720px;margin:32px auto;padding:0 20px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:28px 0 6px;break-after:avoid}table{width:100%;border-collapse:collapse}td,th{padding:6px 0;border-bottom:1px solid #d8deea;text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#56637f}tr{break-inside:avoid}p{color:#56637f}</style></head><body>
+<h1>Årsrapport ${y}</h1><p>${ms.length} ${ms.length === 1 ? 'månad' : 'månader'} med data, ${esc(ymLabel(ms[0]))} till ${esc(ymLabel(ms[ms.length - 1]))}. Skapad i Gryt ${esc(todayISO())}.</p>
+<h2>Året i siffror</h2><table>${row('Inkomster', kr(inc))}${row('Utgifter', kr(exp))}${row('Över till sparande', kr(inc - exp))}${row('Sparkvot', pct(inc - exp, inc))}</table>
+<h2>Utgifter per kategori</h2><table><tr><th>Kategori</th><th>${y}</th><th>Per månad</th>${prev.length ? `<th>Mot ${+y - 1}</th>` : ''}</tr>${cats.map(c => row(esc(c.n), kr(c.v), kr(c.v / ms.length), ...(prev.length ? [signKr(c.d)] : []))).join('')}</table>${prev.length ? `<p>Jämförelsen gäller de ${prev.length} månader som finns båda åren.</p>` : ''}
+<h2>Största betalningarna</h2><table>${big.map(t => row(`${esc(autoFutureName(t))}, ${+t.date.slice(8)} ${MON[+t.date.slice(5, 7) - 1]}`, kr(-t.amount))).join('')}</table>
+${hasW ? `<h2>Ställningen i ${esc(ymLabel(end))}</h2><table>${row('Konton', kr(w.accts))}${row('Bostad, sparande och annat', kr(w.assets))}${row('Lån', kr(-w.debt))}${row('Nettoförmögenhet', kr(w.net))}</table>` : ''}
+</body></html>`;
+}
+const yearReportCard = y => `<section class="card"><h2>Årsrapport ${y}</h2>${paidOk() ? `${paidNote()}<p style="margin:0 0 10px">Året på ett papper: inkomster, utgifter per kategori, de största betalningarna och förmögenheten. Öppna filen i webbläsaren för att skriva ut den.</p>
+  <button class="btn" data-act="yearreport" data-y="${y}">Spara årsrapporten</button><p class="small muted" style="margin:10px 0 0">Filen är inte krypterad. Spara den där ingen annan kommer åt den.</p>` : '<p style="margin:0">Året på ett papper, att spara eller skriva ut. Ingår i betalversionen.</p>'}</section>`;
+
+/* ---------- Dela kostnader ----------
+   Två personer i samma hushåll. Varje konto hör till en av dem eller är gemensamt. Utgifter i de delade kategorierna räknas,
+   och Gryt säger vem som ska betala vem. Gemensamma konton räknas inte, för där har båda redan betalat.
+   settled[månad] = det som är betalt, plus när person 2 betalat person 1 och minus åt andra hållet. */
+const SHARE_REFS = ['food', 'housing', 'utilities', 'insurance', 'home', 'media'];
+const WHO = ['0', '1', 'g'];
+function cleanShare(x){
+  if (!x || typeof x !== 'object') return null;
+  const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o) : [], make = l => Object.assign(Object.create(null), Object.fromEntries(l));
+  const n = i => String((Array.isArray(x.names) ? x.names : [])[i] || '').trim().slice(0, 30) || (i ? 'Partner' : 'Jag');
+  return {names: [n(0), n(1)], mode: ['half', 'income', 'own'].includes(x.mode) ? x.mode : 'half', pct: Math.round(clampNum(x.pct ?? 50, 0, 100)),
+    inc: [0, 1].map(i => Math.round(clampNum((Array.isArray(x.inc) ? x.inc : [])[i], 0, 1e8))),
+    accts: make(obj(x.accts).filter(([, v]) => WHO.includes(v)).slice(0, 50).map(([k, v]) => [k.slice(0, 60), v])),
+    cats: make(obj(x.cats).slice(0, 200).map(([k, v]) => [k.slice(0, 40), !!v])),
+    tx: make(obj(x.tx).filter(([k]) => /^\d+$/.test(k)).slice(0, 20000).map(([k, v]) => [k, !!v])),
+    settled: make(obj(x.settled).filter(([k, v]) => /^\d{4}-\d{2}$/.test(k) && Number.isFinite(+v)).slice(0, 600).map(([k, v]) => [k, Math.round(+v * 100) / 100])),
+    extra: (Array.isArray(x.extra) ? x.extra : []).filter(e => e && /^\d{4}-\d{2}$/.test(e.ym) && +e.amount > 0).slice(0, 2000)
+      .map(e => ({id: String(e.id || b64(rnd(6))).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'x', ym: e.ym, name: String(e.name || '').trim().slice(0, 40) || 'Utgift', amount: Math.round(clampNum(e.amount, 0, 1e8) * 100) / 100, who: +e.who === 1 ? 1 : 0}))};
+}
+// Hur stor del av de delade kostnaderna person 1 ska stå för.
+function sharePart(){
+  const x = S.share, sum = x.inc[0] + x.inc[1];
+  return x.mode === 'own' ? x.pct / 100 : x.mode === 'income' && sum > 0 ? x.inc[0] / sum : 0.5;
+}
+const acctWho = a => S.share.accts[a] || '0';
+const shareCat = n => { const v = S.share.cats[n], c = catByName(n); return !!c && c.type === 'expense' && (v === undefined ? SHARE_REFS.includes(c.ref) : v); };
+function shareMonth(ym){
+  const x = S.share, paid = [0, 0], list = []; let joint = 0;
+  for (const t of S.tx) {
+    if (!t.date.startsWith(ym)) continue;
+    const ps = parts(t).filter(p => catByName(p.cat)?.type === 'expense'); if (!ps.length) continue;
+    const who = acctWho(t.account), all = -ps.reduce((a, p) => a + p.amount, 0), ov = x.tx[t.id];
+    const amt = ov === false ? 0 : ov === true ? all : -ps.filter(p => shareCat(p.cat)).reduce((a, p) => a + p.amount, 0);
+    if (who === 'g') { joint += amt; continue; }
+    paid[+who] += amt; list.push({t, who: +who, amt, all});
+  }
+  const extra = x.extra.filter(e => e.ym === ym); for (const e of extra) paid[e.who] += e.amount;
+  const total = paid[0] + paid[1], part = sharePart(), due = paid[0] - total * part, settled = x.settled[ym] || 0;
+  return {ym, paid, total, joint, part, due, settled, rest: due - settled, list: list.sort((a, b) => b.t.date.localeCompare(a.t.date) || b.t.id - a.t.id), extra};
+}
+// Vem som ska betala vem. Under en krona räknas som jämnt.
+function shareText(m){
+  const [a, b] = S.share.names, v = Math.round(Math.abs(m.rest));
+  return v < 1 ? (m.settled ? 'Betalt, ni är kvitt' : 'Ni är kvitt') : `${m.rest > 0 ? b : a} ska betala ${kr(v)} till ${m.rest > 0 ? a : b}`;
+}
+const shareMonths = () => [...new Set([...months(), ...(S.share?.extra || []).map(e => e.ym)])].sort();
+function shareCard(){
+  const ms = S.share ? shareMonths() : [], m = ms.length ? shareMonth(ms[ms.length - 1]) : null;
+  return `<section class="card"><h2>Dela kostnader</h2><p style="margin:0 0 8px">${m ? `${esc(capFirst(ymLabel(m.ym)))}: <b>${paidOk() ? esc(shareText(m)) : 'delade kostnader ' + kr(m.total)}</b>.` : 'Se vem som betalat vad i hushållet, och vem som ska betala vem.'}</p>
+    <p class="small" style="margin:0"><button class="link" data-goto="share">Öppna Dela kostnader</button></p></section>`;
+}
+function viewShare(){
+  const x = S.share, accts = [...new Set(S.tx.map(t => t.account))].sort();
+  if (!x) return `<section class="card"><h2>Dela kostnader</h2>${paidNote()}<p>För er som är två i hushållet och betalar från egna konton. Gryt räknar ihop det gemensamma och säger vem som ska betala vem.</p>
+    <p class="small muted">Läs in bådas bankfiler här, eller skriv in det den andra har betalat. Läs bara in den andras fil om ni är överens om det, för då syns alla köp i den.</p>
+    <div class="fform" style="grid-template-columns:1fr 1fr;max-width:520px"><label style="grid-column:auto">Ditt namn<input id="shA" maxlength="30"></label><label>Den andras namn<input id="shB" maxlength="30"></label></div>
+    <p style="margin:12px 0 0"><button class="btn primary" data-act="sharestart">Börja dela</button></p></section>`;
+  const ms = shareMonths(); if (!ms.includes(ui.shareMonth)) ui.shareMonth = ms.filter(m => m < curYM()).pop() || ms[ms.length - 1] || curYM();
+  const m = shareMonth(ui.shareMonth), [A, B] = x.names.map(esc), open = Math.round(Math.abs(m.rest)) >= 1;
+  const pick = `<div class="row" style="margin-bottom:16px"><label>Månad <select id="shareMonth">${(ms.length ? ms : [curYM()]).slice().reverse().map(v => `<option value="${v}" ${v === m.ym ? 'selected' : ''}>${esc(ymLabel(v))}</option>`).join('')}</select></label></div>`;
+  if (!paidOk()) return `${pick}<section class="card hero"><h2>Dela kostnader</h2><div class="hero-t">Era delade kostnader var ${kr(m.total)}</div><div class="hero-s muted">${esc(capFirst(ymLabel(m.ym)))}, räknat på bankfilerna och det ni skrivit in.</div></section>
+    ${paidOffer(['Vem som ska betala vem, och hur mycket', 'Delning på hälften, efter inkomst eller med egen fördelning', 'Val för varje kategori och varje köp'])}`;
+  const pct = Math.round(m.part * 100), rows = ui.shareAll ? m.list : m.list.filter(r => Math.abs(r.amt) > 0.004 || x.tx[r.t.id] === false);   // urbockade ligger kvar, så att det går att ångra
+  let h = `${pick}<section class="card hero ${open ? 'hero-warn' : ''}"><h2>Dela kostnader</h2>${paidNote()}<div class="hero-t">${esc(shareText(m))}</div>
+      <div class="hero-s muted">${A} står för ${pct} % och ${B} för ${100 - pct} %.${m.settled ? ` Redan betalt: ${kr(Math.abs(m.settled))}.` : ''}</div>
+      <div class="row" style="margin-top:10px">${open ? '<button class="btn primary" data-act="sharepaid">Markera som betalt</button>' : ''}${m.settled ? '<button class="link" data-act="shareunpaid">Ångra betalt</button>' : ''}</div></section>
+    <div class="kpis">${[0, 1].map(i => `<div class="kpi"><div class="lbl">${esc(x.names[i])} har betalat</div><div class="val">${kr(m.paid[i])}</div><div class="sub">ska stå för ${kr(m.total * (i ? 1 - m.part : m.part))}</div></div>`).join('')}
+      <div class="kpi"><div class="lbl">Delade kostnader</div><div class="val">${kr(m.total)}</div><div class="sub">${m.joint ? kr(m.joint) + ' från gemensamt konto är inte med' : 'från egna konton'}</div></div></div>
+    <section class="card"><h2>Köp att dela</h2><p class="small muted" style="margin:0 0 8px">Bocka ur det som bara gäller en av er. Saknas något? <button class="link" data-act="shareall">${ui.shareAll ? 'Visa bara det ni delar' : 'Visa alla utgifter'}</button></p>
+      ${rows.length ? `<table>${rows.map(r => `<tr><td><label class="tap"><input type="checkbox" data-sharetx="${r.t.id}" ${Math.abs(r.amt) > 0.004 ? 'checked' : ''} aria-label="Dela ${esc(r.t.text)}"></label></td><td>${txLabel(r.t)}<div class="small muted">${esc(dayShort(r.t.date))} · ${esc(x.names[r.who])} · ${esc(catOf(r.t))}</div></td>
+        <td class="num">${kr(r.amt || r.all)}${Math.abs(r.amt) > 0.004 && Math.abs(r.amt - r.all) > 0.004 ? `<div class="small muted">av ${kr(r.all)}</div>` : ''}</td></tr>`).join('')}</table>` : '<p class="muted" style="margin:0">Inga köp att dela den här månaden.</p>'}
+      ${m.extra.length ? `<h3 style="margin-top:14px">Inskrivet för hand</h3><table>${m.extra.map(e => `<tr><td>${esc(e.name)}<div class="small muted">${esc(x.names[e.who])}</div></td><td class="num">${kr(e.amount)}</td><td class="num"><button class="link danger" data-act="shareexdel" data-id="${esc(e.id)}" aria-label="Ta bort ${esc(e.name)}">Ta bort</button></td></tr>`).join('')}</table>` : ''}
+      <h3 style="margin-top:16px">Skriv in något ni delar i ${esc(ymLabel(m.ym))}</h3><div class="fform" style="margin-top:0"><label>Vad<input id="seName" maxlength="40" placeholder="t.ex. Hyra"></label><label>Vem betalade<select id="seWho"><option value="1">${B}</option><option value="0">${A}</option></select></label><label>Kronor<input id="seAmt" inputmode="decimal"></label></div>
+      <p class="neg small" id="seErr" role="alert"></p><button class="btn" data-act="shareadd">Lägg till</button></section>
+    <section class="card"><h2>Så delar ni</h2><div class="fform"><label>Fördelning<select data-sharef="mode">${[['half', 'Hälften var'], ['income', 'Efter inkomst'], ['own', 'Egen fördelning']].map(([k, v]) => `<option value="${k}" ${x.mode === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        ${x.mode === 'income' ? [0, 1].map(i => `<label>${esc(x.names[i])}, inkomst per månad<input data-sharef="inc${i}" inputmode="decimal" value="${x.inc[i] || ''}"></label>`).join('') : x.mode === 'own' ? `<label>${A} står för, procent<input data-sharef="pct" inputmode="numeric" value="${x.pct}"></label>` : ''}</div>
+      ${x.mode === 'income' && !(x.inc[0] + x.inc[1]) ? '<p class="small muted">Fyll i inkomsterna. Tills dess delas allt lika.</p>' : ''}
+      <div class="fform" style="grid-template-columns:1fr 1fr"><label style="grid-column:auto">Namn<input data-sharef="name0" maxlength="30" value="${A}"></label><label>Namn<input data-sharef="name1" maxlength="30" value="${B}"></label></div>
+      ${accts.length ? `<h3 style="margin-top:16px">Vems är kontot?</h3><table>${accts.map(a => `<tr><td>${esc(a) || 'Utan namn'}</td><td class="num"><select data-shareacct="${esc(a)}" aria-label="Vems är ${esc(a)}">${[['0', A], ['1', B], ['g', 'Gemensamt']].map(([k, v]) => `<option value="${k}" ${acctWho(a) === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</table>
+        <p class="small muted">Ett gemensamt konto räknas inte, för där har ni båda redan betalat.</p>` : ''}
+      <h3 style="margin-top:16px">Kategorier ni delar</h3><div class="row">${S.categories.filter(c => c.type === 'expense').map(c => `<label class="chip"><input type="checkbox" data-sharecat="${esc(c.name)}" ${shareCat(c.name) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
+      <p style="margin:16px 0 0"><button class="link danger" data-act="sharestop">Sluta dela kostnader</button></p></section>`;
+  if (ms.length > 1) h += `<section class="card"><h2>Senaste månaderna</h2><table>${ms.slice(-6).reverse().map(v => { const r = shareMonth(v); return `<tr><td>${esc(capFirst(ymLabel(v)))}</td><td>${esc(shareText(r))}</td></tr>`; }).join('')}</table></section>`;
+  return h;
+}
+function startShare(){
+  S.share = cleanShare({names: [$('#shA').value, $('#shB').value]}); save(); go('share');
+}
+function changeShare(t){
+  const x = S.share, d = t.dataset; if (!x) return;
+  let again = null;
+  if (d.shareacct !== undefined) { if (WHO.includes(t.value)) x.accts[d.shareacct] = t.value; again = `[data-shareacct="${CSS.escape(d.shareacct)}"]`; }
+  else if (d.sharecat !== undefined) { x.cats[d.sharecat] = t.checked; again = `[data-sharecat="${CSS.escape(d.sharecat)}"]`; }
+  else if (d.sharetx !== undefined) { x.tx[d.sharetx] = t.checked; again = `[data-sharetx="${CSS.escape(d.sharetx)}"]`; }
+  else {
+    const f = d.sharef; again = `[data-sharef="${f}"]`;
+    if (f === 'mode') x.mode = t.value; else if (f === 'pct') x.pct = t.value; else if (f.startsWith('inc')) x.inc[+f[3]] = t.value; else x.names[+f[4]] = t.value;
+    S.share = cleanShare(x);
+  }
+  save(); render(); return app.querySelector(again)?.focus();
+}
+function addShareExtra(){
+  const amount = clampNum($('#seAmt').value, 0, 1e8), name = $('#seName').value.trim();
+  if (!name || !(amount > 0)) { $('#seErr').textContent = 'Fyll i vad det gäller och ett belopp i kronor.'; return $(name ? '#seAmt' : '#seName').focus(); }
+  S.share = cleanShare({...S.share, extra: [...S.share.extra, {ym: ui.shareMonth, name, amount, who: $('#seWho').value}]});
+  save(); render(); $('#seName')?.focus();
+}
+
 /* ---------- Sparmål och projekt ----------
    Ett sparmål har ett belopp. Ett projekt (takbyte, värmepump) har en kalkyl med rader, och beloppet räknas ur den.
    Allt sparas krypterat tillsammans med resten (S.plans). */
@@ -2353,7 +2721,7 @@ function viewPlans(){
   const sum = plansSummary(), plans = S.plans || [], f = ui.planForm, d = ui.planDraft;
   let h = `<section class="card"><h2>Sparmål och projekt</h2>
     <p class="muted small" style="margin:0">Spara till något bestämt, som en semester, eller räkna på ett projekt som takbyte eller värmepump.
-    Gryt räknar ut vad som behövs per månad och säger till om du ligger efter. Allt sparas krypterat här på ${DEVICE}.</p></section>`;
+    Gryt räknar ut vad som behövs per månad och säger till om du ligger efter. Allt sparas krypterat här på ${DEVICE}.</p></section>` + bufferCard();
   if (plans.length) {
     const g = S.savingsGoal;
     h += `<div class="kpis">
@@ -2448,6 +2816,7 @@ function viewWorth(){
       ${accts.map(a => { const ks = Object.keys(S.balances[a]).sort(), k = ks[ks.length - 1]; return `<tr><td>${esc(a)}</td><td class="small muted">${esc(ymLabel(k))}</td>
         <td class="num">${kr(S.balances[a][k])}</td><td><label class="tap"><input type="checkbox" data-balinc="${esc(a)}" ${ex[a] ? '' : 'checked'} aria-label="Räkna med ${esc(a)}"></label></td></tr>`; }).join('')}</table>`
       : `<p class="muted">Inga saldon ännu. Gryt läser saldot ur bankfilen när den har en saldokolumn, till exempel "Bokfört saldo" hos Swedbank. Importera en fil igen så kommer de med. Saknar din bank saldot kan du lägga till kontot som en tillgång nedan.</p>`}</section>`;
+  h += investCard();
   // Tillgångar
   h += `<section class="card"><h2>Bostad och andra tillgångar</h2>
     ${(S.assets || []).length ? `<table><tr><th>Namn</th><th>Typ</th><th class="num">Värde i dag</th><th></th></tr>
@@ -2463,8 +2832,161 @@ function viewWorth(){
   return h;
 }
 
+/* ---------- kalkylatorer: ränta på ränta och FIRE ----------
+   Allt räknas här. Historiken ligger i filen och hämtas aldrig. Bara det man fyllt i sparas, krypterat med resten (S.calc).
+   Varje rad är [första året, avkastning med utdelning i procent per år, inflation december till december i procent per år].
+   USA: S&P 500, Aswath Damodaran (NYU Stern), och KPI (CPI-U) från BLS. Sverige: SIXRX enligt Fondbolagens förening och
+   SCB:s KPI (1980=100, decembertalen). Fyll på med ett år i januari. Hela kalenderår, aldrig ett påbörjat. */
+const FIRE_DATA = {
+  us: {name:'USA', long:'S&P 500 med utdelningar, i dollar', max:40, from:1928,
+    ret:[43.81,-8.30,-25.12,-43.84,-8.64,49.98,-1.19,46.74,31.94,-35.34,29.28,-1.10,-10.67,-12.77,19.17,25.06,19.03,35.82,-8.43,5.20,5.70,18.30,
+      30.81,23.68,18.15,-1.21,52.56,32.60,7.44,-10.46,43.72,12.06,0.34,26.64,-8.81,22.61,16.42,12.40,-9.97,23.80,10.81,-8.24,
+      3.56,14.22,18.76,-14.31,-25.90,37.00,23.83,-6.98,6.51,18.52,31.74,-4.70,20.42,22.34,6.15,31.24,18.49,5.81,16.54,31.48,
+      -3.06,30.23,7.49,9.97,1.33,37.20,22.68,33.10,28.34,20.89,-9.03,-11.85,-21.97,28.36,10.74,4.83,15.61,5.48,-36.55,25.94,
+      14.82,2.10,15.89,32.15,13.52,1.38,11.77,21.61,-4.23,31.21,18.02,28.47,-18.04,26.06,24.88,17.78],
+    inf:[-1.2,0.6,-6.4,-9.3,-10.3,0.8,1.5,3.0,1.4,2.9,-2.8,0.0,0.7,9.9,9.0,3.0,2.3,2.2,18.1,8.8,3.0,-2.1,
+      5.9,6.0,0.8,0.7,-0.7,0.4,3.0,2.9,1.8,1.7,1.4,0.7,1.3,1.6,1.0,1.9,3.5,3.0,4.7,6.2,
+      5.6,3.3,3.4,8.7,12.3,6.9,4.9,6.7,9.0,13.3,12.5,8.9,3.8,3.8,3.9,3.8,1.1,4.4,4.4,4.6,
+      6.1,3.1,2.9,2.7,2.7,2.5,3.3,1.7,1.6,2.7,3.4,1.6,2.4,1.9,3.3,3.4,2.5,4.1,0.1,2.7,
+      1.5,3.0,1.7,1.5,0.8,0.7,2.1,2.1,1.9,2.3,1.4,7.0,6.5,3.4,2.9,2.7]},
+  se: {name:'Sverige', long:'Stockholmsbörsen med utdelningar (SIXRX), i kronor', max:20, from:1997,
+    ret:[27.92,13.09,69.76,-10.80,-14.84,-35.90,34.16,20.75,36.32,28.06,-2.60,-39.05,52.51,26.71,-13.51,16.49,27.95,15.81,10.40,9.65,9.47,-4.41,34.97,14.83,39.34,-22.77,19.19,8.55,12.67],
+    kpi:[254.90,259.10,256.20,259.60,262.50,269.50,275.10,278.60,279.40,281.80,286.43,296.32,298.99,301.69,308.73,314.78,314.61,315.04,314.05,314.21,319.68,325.23,331.87,337.68,339.34,352.47,395.96,413.34,416.71,417.96]},
+};
+FIRE_DATA.se.inf = FIRE_DATA.se.ret.map((_, i) => (FIRE_DATA.se.kpi[i + 1] / FIRE_DATA.se.kpi[i] - 1) * 100);
+// Fält: [förvalt, minst, högst]
+const CALC_FIELDS = {
+  ci: {start:[10000, 0, 1e8], monthly:[1000, 0, 1e6], rate:[7, -20, 20], years:[20, 1, 60], infl:[2, 0, 15]},
+  fire: {capital:[5000000, 1000, 1e9], years:[20, 1, 40], draw:[4, 0, 50], cost:[1, 0, 10]},
+};
+const CALC_WHOLE = ['start', 'monthly', 'years', 'capital'];
+const nfPct = new Intl.NumberFormat('sv-SE', {maximumFractionDigits:2}), pc = v => nfPct.format(v) + ' %';
+function cleanCalc(c){
+  const out = {};
+  for (const [g, fs] of Object.entries(CALC_FIELDS)) {
+    const src = c && typeof c === 'object' && c[g] && typeof c[g] === 'object' ? c[g] : {};
+    out[g] = {};
+    for (const [k, [def, lo, hi]] of Object.entries(fs)) {
+      const raw = String(src[k] ?? '').replace(/\s/g, '').replace('−', '-').replace(',', '.');
+      const n = raw === '' || !Number.isFinite(+raw) ? def : Math.min(hi, Math.max(lo, +raw));
+      out[g][k] = CALC_WHOLE.includes(k) ? Math.round(n) : Math.round(n * 100) / 100;
+    }
+    if (g === 'fire') {
+      out[g].index = Object.hasOwn(FIRE_DATA, src.index) ? src.index : 'us';
+      out[g].years = Math.min(out[g].years, FIRE_DATA[out[g].index].max);
+    }
+  }
+  return out;
+}
+
+// Ränta på ränta: insättning i slutet av varje månad. Månadsräntan är vald så att tolv månader ger exakt årsavkastningen.
+function compound(c){
+  const m = Math.pow(1 + c.rate / 100, 1 / 12);
+  let v = c.start; const rows = [{y:0, v, paid:c.start, real:v}];
+  for (let y = 1; y <= c.years; y++) {
+    for (let i = 0; i < 12; i++) v = v * m + c.monthly;
+    rows.push({y, v, paid: c.start + c.monthly * 12 * y, real: v / Math.pow(1 + c.infl / 100, y)});
+  }
+  return rows;
+}
+/* FIRE: varje följd av hela kalenderår i historiken är en period. Uttaget tas i början av året och följer inflationen, så allt räknas
+   i dagens köpkraft. Kapitalet i slutet är start × P − uttag × S, där P är periodens hela tillväxt och S är vad ett uttag på 1 om året
+   hade vuxit till. Därför går högsta uttaget att räkna ut direkt: (P − 1) / S om köpkraften ska vara kvar, P / S om pengarna får ta slut. */
+function firePeriods(f){
+  const d = FIRE_DATA[f.index], g = d.ret.map((r, i) => (1 + r / 100) / (1 + d.inf[i] / 100) * (1 - f.cost / 100)), out = [];
+  for (let i = 0; i + f.years <= g.length; i++) {
+    let P = 1, sum = 0; const w = g.slice(i, i + f.years);
+    for (const x of w) { P *= x; sum = (sum + 1) * x; }
+    out.push({from: d.from + i, to: d.from + i + f.years - 1, w, P, sum, keep: (P - 1) / sum * 100, last: P / sum * 100});
+  }
+  return out;
+}
+// Högsta uttaget i procent som hade klarat minst andelen share av perioderna
+function fireRate(ps, key, share){
+  const v = ps.map(p => p[key]).sort((a, b) => b - a);
+  return v[Math.ceil(share * v.length - 1e-9) - 1];
+}
+const fireEnd = (p, draw) => p.P - draw / 100 * p.sum;
+function firePath(p, capital, draw){
+  let v = capital; const out = [v];
+  for (const x of p.w) { v = Math.max(0, v - capital * draw / 100) * x; out.push(v); }
+  return out;
+}
+
+function ciOut(c){
+  const rows = compound(c), e = rows[rows.length - 1], gain = e.v - e.paid;
+  return `<div class="kpis" style="margin:14px 0">
+      <div class="kpi"><div class="lbl">Efter ${c.years} år</div><div class="val">${krM(e.v)}</div>${c.infl ? `<div class="sub">motsvarar ${krM(e.real)} i dagens pengar</div>` : ''}</div>
+      <div class="kpi"><div class="lbl">Du har satt in</div><div class="val">${krM(e.paid)}</div></div>
+      <div class="kpi"><div class="lbl">Avkastning</div><div class="val ${gain < 0 ? 'neg' : ''}">${krM(gain)}</div>${e.v > 0 && gain > 0 ? `<div class="sub">${pct(gain, e.v)} av slutsumman</div>` : ''}</div></div>
+    <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Totalt värde</span><span><span class="sw" style="background:var(--s2)"></span>Insatt (streckad)</span></div>
+    ${lineSvg(rows.map(r => r.y), [{name:'Totalt värde', cls:'l1', vals:rows.map(r => r.v)}, {name:'Insatt', cls:'l2', vals:rows.map(r => r.paid)}],
+      `Sparandet växer till ${krM(e.v)} på ${c.years} år, varav ${krM(e.paid)} är insatt`, calcYear, rows.map(r => `Avkastning: ${kr(r.v - r.paid)}`))}
+    <details><summary>Visa år för år</summary><div class="matrix-wrap"><table class="matrix"><tr><th>År</th><th class="num">Insatt</th><th class="num">Avkastning</th><th class="num">Totalt</th></tr>
+      ${rows.slice(1).map(r => `<tr><td>${r.y}</td><td class="num">${kr(r.paid)}</td><td class="num">${kr(r.v - r.paid)}</td><td class="num">${kr(r.v)}</td></tr>`).join('')}</table></div></details>`;
+}
+const calcYear = (y, long) => long ? (y ? `Efter ${y} år` : 'Start') : y + ' år';
+function fireOut(f){
+  const d = FIRE_DATA[f.index], ps = firePeriods(f), n = ps.length, lastYear = d.from + d.ret.length - 1;
+  const down = v => Math.floor(v * 10 + 1e-9) / 10;   // avrundas nedåt, så att den visade procenten verkligen höll
+  const cell = v => down(v) > 0 ? `<b>${pc(down(v))}</b><br><span class="small muted">${kr(f.capital * down(v) / 100)} per år</span>` : v >= 0 ? '<b>0 %</b><br><span class="small muted">inget uttag</span>' : '<b>Gick inte</b><br><span class="small muted">inte ens utan uttag</span>';
+  const best = down(fireRate(ps, 'keep', 1)), nine = down(fireRate(ps, 'keep', 0.9));
+  const kept = ps.filter(p => fireEnd(p, f.draw) >= 1 - 1e-9).length, lasted = ps.filter(p => fireEnd(p, f.draw) >= -1e-9).length;
+  const order = [...ps].sort((a, b) => fireEnd(a, f.draw) - fireEnd(b, f.draw)), worst = order[0], mid = order[Math.floor((n - 1) / 2)];
+  const labels = Array.from({length: f.years + 1}, (_, i) => i), span = p => p.from === p.to ? `${p.from}` : `${p.from}–${p.to}`;
+  const row = (t, s) => `<tr><td>${t}</td><td class="num">${cell(fireRate(ps, 'keep', s))}</td><td class="num">${cell(fireRate(ps, 'last', s))}</td></tr>`;
+  return `<p class="hero-t" style="margin-top:14px">${best > 0 ? `${pc(best)} om året höll i alla ${n} perioder` : nine > 0 ? `${pc(nine)} om året höll i 9 av 10 perioder` : 'Inget uttag höll i 9 av 10 perioder'}</p>
+    <p class="muted" style="margin-top:0">Då var köpkraften kvar efter ${f.years} år. ${best > 0 ? '' : `Det fanns perioder då börsen tappade köpkraft även utan uttag. `}Gryt har provat alla perioder på ${f.years} år mellan ${d.from} och ${lastYear}.</p>
+    <table class="firetab"><tr><th>Så ofta höll det</th><th class="num">Köpkraften kvar</th><th class="num">Pengarna räckte</th></tr>
+      ${row('Alla perioder', 1)}${row('9 av 10', 0.9)}${row('Hälften', 0.5)}</table>
+    <p class="small muted">"Pengarna räckte" betyder att uttagen gick att göra alla år, men att kapitalet kan vara slut efteråt.</p>
+    <h3 style="margin-top:18px">Ditt uttag: ${pc(f.draw)}, ${kr(f.capital * f.draw / 100)} per år</h3>
+    <p style="margin:0 0 10px">Köpkraften var kvar i <b>${kept} av ${n}</b> perioder. Pengarna räckte hela tiden i <b>${lasted} av ${n}</b>.</p>
+    <div class="legend" style="flex-wrap:wrap"><span><span class="sw" style="background:var(--s1)"></span>Mittenperioden (${span(mid)})</span><span><span class="sw" style="background:var(--s2)"></span>Sämsta perioden (${span(worst)}, streckad)</span></div>
+    ${lineSvg(labels, [{name:'Mitten', cls:'l1', vals:firePath(mid, f.capital, f.draw)}, {name:'Sämsta', cls:'l2', vals:firePath(worst, f.capital, f.draw)}],
+      `Kapitalet i dagens köpkraft under ${f.years} år med ${pc(f.draw)} uttag, i mittenperioden och den sämsta perioden`, calcYear)}
+    <p class="small muted">Kapitalet i dagens köpkraft efter uttag.</p>
+    ${n < 30 ? `<p class="notice small">Bara ${n} ${n === 1 ? 'period' : 'perioder'} att jämföra med, och de överlappar varandra. Svaret är osäkert.${f.index === 'se' ? ' USA har längre historik.' : ''}</p>` : ''}
+    <details><summary>Visa alla perioder</summary><div class="matrix-wrap"><table class="matrix"><tr><th>Period</th><th class="num">Högsta uttag, köpkraften kvar</th><th class="num">Högsta uttag, pengarna räckte</th><th class="num">Kvar med ${pc(f.draw)}</th></tr>
+      ${ps.map(p => `<tr><td>${span(p)}</td><td class="num">${p.keep < 0 ? 'gick inte' : pc(down(p.keep))}</td><td class="num">${pc(down(p.last))}</td><td class="num">${krM(Math.max(0, fireEnd(p, f.draw)) * f.capital)}</td></tr>`).join('')}</table></div></details>`;
+}
+const fireYearsLabel = f => `Antal år (högst ${FIRE_DATA[f.index].max})`;
+function viewCalc(){
+  S.calc = cleanCalc(S.calc);
+  const {ci, fire} = S.calc, val = v => String(v).replace('.', ',');
+  const field = (g, k, label, hint) => `<label>${label}<input data-calc="${g}.${k}" inputmode="${k === 'rate' ? 'text' : CALC_WHOLE.includes(k) ? 'numeric' : 'decimal'}" value="${val(S.calc[g][k])}">${hint ? `<span class="small">${hint}</span>` : ''}</label>`;
+  return `<section class="card"><h2>Ränta på ränta</h2>${paidNote()}
+    <p class="muted small" style="margin:0">Se hur ett sparande växer när avkastningen får ligga kvar och ge egen avkastning.</p>
+    <div class="pwform calcform">${field('ci', 'start', 'Startbelopp, kronor')}${field('ci', 'monthly', 'Sparar per månad, kronor')}${field('ci', 'rate', 'Avkastning per år, procent')}${field('ci', 'years', 'Antal år (högst 60)')}${field('ci', 'infl', 'Inflation per år, procent')}</div>
+    <div id="ciOut">${ciOut(ci)}</div>
+    <p class="small muted">Räknar med samma avkastning varje år. Börsen svänger, så verkligheten blir ojämnare. Avgifter och skatt är inte avdragna; dra av dem från avkastningen om du vill ha med dem.</p></section>
+  <section class="card"><h2>FIRE: leva på kapitalet</h2>${paidNote()}
+    <p class="muted small" style="margin:0">Hur många procent kan du ta ut varje år utan att kapitalet tappar i köpkraft? Gryt räknar på hur det hade gått under verkliga börsår. Uttaget bestäms av startkapitalet och höjs sedan med inflationen.</p>
+    <div class="pwform calcform">${field('fire', 'capital', 'Kapital, kronor')}
+      <label>Börs<select data-calc="fire.index">${Object.entries(FIRE_DATA).map(([k, d]) => `<option value="${k}" ${fire.index === k ? 'selected' : ''}>${d.name}, ${d.from}–${d.from + d.ret.length - 1}</option>`).join('')}</select></label>
+      ${field('fire', 'years', `<span id="fireYearsL">${fireYearsLabel(fire)}</span>`)}${field('fire', 'draw', 'Uttag att prova, procent per år')}${field('fire', 'cost', 'Avgifter och skatt, procent per år')}</div>
+    <div id="fireOut">${fireOut(fire)}</div>
+    <p class="small muted">Allt är placerat i aktier hela tiden och uttaget tas i början av varje år. Skatten på ISK och fondens avgift räknas som en fast procent av kapitalet varje år. USA: S&amp;P 500 med utdelningar i dollar och amerikansk inflation, så växelkursen är inte med. Sverige: Stockholmsbörsen med utdelningar (SIXRX) och svensk inflation.
+      Källor: Aswath Damodaran vid NYU Stern, BLS, Fondbolagens förening och SCB. Siffrorna ligger i Gryt och hämtas aldrig från nätet.</p></section>
+  <p class="small muted">Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning. Historisk avkastning är ingen garanti för framtiden.</p>`;
+}
+// Resultatet räknas om medan man skriver, utan att fälten ritas om. done = fältet är färdigt: värdet rättas till gränserna och sparas.
+function calcInput(el, done){
+  const [g, k] = el.dataset.calc.split('.'); if (!CALC_FIELDS[g]) return;
+  const raw = {...S.calc[g]};
+  document.querySelectorAll('[data-calc]').forEach(x => { const [xg, xk] = x.dataset.calc.split('.'); if (xg === g) raw[xk] = x.value; });
+  if (!done && !String(el.value).trim()) return;   // tomt fält mitt i skrivandet: vänta
+  const c = cleanCalc({...S.calc, [g]: raw});
+  $(g === 'ci' ? '#ciOut' : '#fireOut').innerHTML = g === 'ci' ? ciOut(c.ci) : fireOut(c.fire);
+  if (g === 'fire') $('#fireYearsL').textContent = fireYearsLabel(c.fire);
+  if (!done) return;
+  document.querySelectorAll('[data-calc]').forEach(x => { const [xg, xk] = x.dataset.calc.split('.'); if (xg === g && xk !== 'index') x.value = String(c[g][xk]).replace('.', ','); });
+  S.calc = c; save();
+}
+
 // Linjediagram med en y-axel. labels = månader (ÅÅÅÅ-MM). yearly = visa bara år på x-axeln.
 function lineSvg(labels, series, aria, yearly, extraTips){
+  const lab = typeof yearly === 'function' ? yearly : null;   // egna etiketter i stället för månader
   const W = 720, H = 240, pl = 64, pr = 12, pt = 12, pb = 26, iw = W - pl - pr, ih = H - pt - pb;
   const all = series.flatMap(s => s.vals), lo = Math.min(0, ...all), hi = Math.max(1, ...all);
   const step = niceStep((hi - lo) / 4 || 1), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
@@ -2476,12 +2998,12 @@ function lineSvg(labels, series, aria, yearly, extraTips){
   const every = Math.max(1, Math.ceil(n / 8));
   labels.forEach((m, i) => {
     const show = i % every === 0 || (i === n - 1 && (n - 1) % every >= every / 2);   // sista etiketten bara om den inte krockar
-    if (show) s += `<text x="${x(i)}" y="${H-8}" text-anchor="${i === n - 1 && n > 1 ? 'end' : i === 0 && n > 1 ? 'start' : 'middle'}" class="tick">${yearly ? m.slice(0, 4) : ymShort(m) + ' ' + m.slice(2, 4)}</text>`;
+    if (show) s += `<text x="${x(i)}" y="${H-8}" text-anchor="${i === n - 1 && n > 1 ? 'end' : i === 0 && n > 1 ? 'start' : 'middle'}" class="tick">${lab ? lab(m) : yearly ? m.slice(0, 4) : ymShort(m) + ' ' + m.slice(2, 4)}</text>`;
   });
   for (const se of series) s += `<path class="${se.cls}" d="${se.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('')}"/>`;
   const cw = n > 1 ? iw / (n - 1) : iw;
   labels.forEach((m, i) => {
-    const tipTxt = `${yearly ? m.slice(0, 4) : ymLabel(m)}\n` + series.map(se => `${se.name}: ${kr(se.vals[i])}`).join('\n') + (extraTips ? '\n' + extraTips[i] : '');
+    const tipTxt = `${lab ? lab(m, true) : yearly ? m.slice(0, 4) : ymLabel(m)}\n` + series.map(se => `${se.name}: ${kr(se.vals[i])}`).join('\n') + (extraTips ? '\n' + extraTips[i] : '');
     s += `<rect class="hit" x="${Math.max(pl, x(i) - cw / 2)}" y="${pt}" width="${Math.min(cw, W - pr - Math.max(pl, x(i) - cw / 2))}" height="${ih}" data-tip="${esc(tipTxt)}"/>`;
   });
   const lastI = n - 1;
@@ -2584,6 +3106,8 @@ function viewYear(){
   if (ms.length > 1) h += `<section class="card"><h2>Inkomster och utgifter ${y}</h2>
     <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Inkomster</span><span><span class="sw" style="background:var(--s2)"></span>Utgifter</span></div>
     ${trendSvg(ms.map(m => ({ym:m, inc:sums[m].inc, exp:sums[m].exp})))}</section>`;
+
+  h += yearReportCard(y);
 
   // Alla år
   if (ys.length) {
@@ -2917,7 +3441,8 @@ function logError(msg){
     $('#errmsg').textContent = String(msg).slice(0,200); $('#errbar').style.display = 'block';
   } catch(e){}
 }
-window.addEventListener('error', e => logError(e.message || 'Okänt fel'));
+// "ResizeObserver loop …" är inget fel: webbläsaren skjuter bara upp mätningen av sidhuvudet till nästa bildruta.
+window.addEventListener('error', e => { if (!/^ResizeObserver loop/.test(e.message || '')) logError(e.message || 'Okänt fel'); });
 window.addEventListener('unhandledrejection', e => logError(e.reason?.message || String(e.reason)));
 document.getElementById('errclose').addEventListener('click', () => { $('#errbar').style.display = 'none'; });
 
@@ -2936,7 +3461,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('active', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   navShow();
   const v = {welcome:viewWelcome, setpw:viewSetPw, recovery:viewRecovery, locked:viewLocked, nocrypto:viewNoCrypto,
-    feedback:viewFeedback, subs:viewSubs, plans:viewPlans, loans:viewLoans, worth:viewWorth, overview:viewOverview, year:viewYear, tx:viewTx, budget:viewBudget, import:viewImport, settings:viewSettings}[view] || EXTRA_VIEWS[view] || viewOverview;
+    feedback:viewFeedback, subs:viewSubs, plans:viewPlans, loans:viewLoans, worth:viewWorth, calc:viewCalc, overview:viewOverview, year:viewYear, ahead:viewAhead, share:viewShare, tx:viewTx, budget:viewBudget, import:viewImport, settings:viewSettings}[view] || EXTRA_VIEWS[view] || viewOverview;
   $('#app').innerHTML = (storageOk ? '' : `<p class="notice"><b>Obs!</b> Den här webbläsaren tillåter inte att sidan sparar data. Allt försvinner när fliken stängs.
     Öppna filen i Edge, Chrome eller Firefox, eller spara en säkerhetskopia under "Regler &amp; data" innan du stänger.</p>`)
     + (ui.flash && unlocked() ? `<p class="notice small" role="status" style="border-color:var(--good)">✓ ${esc(ui.flash)}</p>` : '')
@@ -2950,10 +3475,10 @@ function render(){
   $('#tip').style.display = 'none';
   nameControls($('#app'));
   fitLock(view !== 'locked');
-  document.title = (VIEW_TITLES[view] ? VIEW_TITLES[view] + ' – ' : '') + 'Gryt Finance, budgetapp';
+  document.title = (VIEW_TITLES[view] ? VIEW_TITLES[view] + ' – ' : '') + 'Gryt Finance, privatekonomiapp';
 }
 const VIEW_TITLES = {welcome:'Välkommen', setpw:'Välj lösenord', recovery:'Återställningskod', locked:'Låst', nocrypto:'Webbläsaren stöds inte',
-  overview:'Översikt', year:'Året', tx:'Transaktioner', budget:'Budget', subs:'Abonnemang', plans:'Sparmål', loans:'Lån', worth:'Förmögenhet', import:'Importera', settings:'Regler och data', feedback:'Feedback'};
+  overview:'Översikt', year:'Året', ahead:'Året framåt', share:'Dela kostnader', tx:'Transaktioner', budget:'Budget', subs:'Abonnemang', plans:'Sparmål', loans:'Lån', worth:'Förmögenhet', calc:'Kalkylator', import:'Importera', settings:'Regler och data', feedback:'Feedback'};
 // Byter man vy flyttas fokus till rubriken, så att skärmläsare läser upp den nya sidan och Tab börjar från toppen.
 // Radera all data: frågan ställs i sidan i stället för i en systemruta, så att knapparna säger vad de gör.
 const wipeAsk = label => !ui.wipeAsk ? `<button class="btn danger" data-act="wipe">${label}</button>`
@@ -3096,7 +3621,7 @@ async function lockNow(){
   locking = true;   // en fil som delas medan appen låses ska vänta, inte försvinna
   try { save(); await saveChain; } finally { locking = false; }
   S = null; DEK = null;
-  Object.assign(ui, {queue:[], suggest:null, groups:[], fbText:'', restoreEnv:null, flash:'', lockErr:'', useCode:false, dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, vcfMsg:'', pickKey:null, delOffer:null, doneFiles:[]});
+  Object.assign(ui, {queue:[], suggest:null, groups:[], fbText:'', restoreEnv:null, flash:'', lockErr:'', useCode:false, dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, aheadSel:null, shareMonth:null, shareAll:false, vcfMsg:'', pickKey:null, delOffer:null, doneFiles:[]});
   $('#errbar').style.display = 'none';
   go('locked');
 }
@@ -3120,6 +3645,11 @@ function restoreBackup(s){
     s.loans = (Array.isArray(s.loans) ? s.loans : []).slice(0, 50).map(cleanLoan).filter(Boolean);
     s.assets = (Array.isArray(s.assets) ? s.assets : []).slice(0, 100).map(cleanAsset).filter(Boolean);
     s.plans = (Array.isArray(s.plans) ? s.plans : []).slice(0, 50).map(cleanPlan).filter(Boolean);
+    s.future = (Array.isArray(s.future) ? s.future : []).slice(0, 100).map(cleanFuture).filter(Boolean);
+    s.share = cleanShare(s.share);
+    s.buffer = cleanBuffer(s.buffer);
+    s.calc = cleanCalc(s.calc);
+    s.deals = (Array.isArray(s.deals) ? s.deals : []).slice(0, 100).map(cleanDeal).filter(Boolean);
     s.licence = typeof s.licence === 'string' && /^GRYT-[A-Za-z0-9_-]{92}$/.test(s.licence) ? s.licence : undefined;
     s.balances = cleanBalances(s.balances);
     s.balExclude = Object.fromEntries(Object.keys(s.balExclude && typeof s.balExclude === 'object' ? s.balExclude : {}).slice(0, 50).map(k => [String(k).slice(0, 60), true]));
@@ -3433,14 +3963,9 @@ app.addEventListener('click', async e => {
     case 'loanics': {
       // En påminnelse två månader innan bindningstiden går ut. Inga belopp eller lånenamn i filen – kalendrar synkas ofta till molnet.
       const l = S.loans.find(x => x.id === el.dataset.id); if (!l || !l.fixedTo) return;
-      const end = ymIndex(l.fixedTo), now = new Date(), at = ymFromIdx(Math.max(end - 2, ymIndex(curYM())));
-      let d = new Date(+at.slice(0, 4), +at.slice(5, 7) - 1, 1, 19, 0); if (d <= now) d = new Date(now.getTime() + 864e5); d.setHours(19, 0, 0, 0);
-      const loc = x => `${x.getFullYear()}${p2(x.getMonth()+1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gryt//Gryt beta//SV', 'BEGIN:VEVENT', `UID:${b64(rnd(12)).replace(/[^A-Za-z0-9]/g, '')}@gryt`,
-        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART:${loc(d)}`, 'DURATION:PT15M', 'SUMMARY:Bindningstiden går snart ut',
-        `DESCRIPTION:Bindningstiden för ett av dina lån går ut ${ymLabel(l.fixedTo)}. Jämför räntor och förhandla med banken. Detaljerna finns i Gryt.`,
-        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Bindningstiden går snart ut', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
-      return downloadFile('gryt-bindningstid.ics', ics, 'text/calendar');
+      const end = ymIndex(l.fixedTo), at = ymFromIdx(Math.max(end - 2, ymIndex(curYM())));
+      return reminderFile('gryt-bindningstid.ics', new Date(+at.slice(0, 4), +at.slice(5, 7) - 1, 1, 19, 0), 'Bindningstiden går snart ut',
+        `Bindningstiden för ett av dina lån går ut ${ymLabel(l.fixedTo)}. Jämför räntor och förhandla med banken. Detaljerna finns i Gryt.`);
     }
     case 'assetadd': {
       const name = $('#afName').value.trim(), v = +($('#afVal').value || '').replace(/[\s ]/g, '').replace(',', '.');
@@ -3527,6 +4052,26 @@ app.addEventListener('click', async e => {
       ui.flash = on ? `Visas nu på översikten. Du kan flytta kortet under "Anpassa översikten".` : 'Borttaget från översikten.';
       render(); return app.querySelector('[data-act="dashpin"]')?.focus();
     }
+    case 'aheadsel': ui.aheadSel = el.dataset.ym; render(); return $(`[data-act="aheadsel"][data-ym="${ui.aheadSel}"]`)?.focus();
+    case 'futadd': return addFuture();
+    case 'futlink': {   // en stor betalning från i fjol som kommer igen: läggs in, och räknas då inte också i vardagen
+      const t = S.tx.find(x => x.id === +el.dataset.id); if (!t || S.future.length >= 100) return;
+      S.future.push(cleanFuture({name: autoFutureName(t), amount: -t.amount, ym: nextSameMonth(t.date.slice(0, 7)), yearly: true, tx: t.id}));
+      save(); return render();
+    }
+    case 'futdel': S.future = S.future.filter(x => x.id !== el.dataset.id); save(); return render();
+    case 'dealadd': return addDeal();
+    case 'dealdel': { const d = S.deals.find(x => x.id === el.dataset.id); if (!d || !confirm(`Ta bort "${d.name}"?`)) return; S.deals = S.deals.filter(x => x !== d); save(); return render(); }
+    case 'dealics': { const d = S.deals.find(x => x.id === el.dataset.id); return d && dealReminder(d); }
+    case 'firefrom': S.calc = cleanCalc({...S.calc, fire: {...(S.calc?.fire || {}), capital: el.dataset.cap}}); save(); go('calc'); return $('[data-calc="fire.capital"]')?.scrollIntoView({block:'center'});
+    case 'yearreport': return downloadFile(`gryt-arsrapport-${el.dataset.y}.html`, yearReport(el.dataset.y), 'text/html');
+    case 'sharestart': return startShare();
+    case 'sharestop': if (!confirm('Sluta dela kostnader? Namn, val och det ni har markerat som betalt tas bort. Transaktionerna påverkas inte.')) return; S.share = null; save(); return render();
+    case 'shareadd': return addShareExtra();
+    case 'shareexdel': S.share.extra = S.share.extra.filter(x => x.id !== el.dataset.id); save(); return render();
+    case 'sharepaid': { const m = shareMonth(ui.shareMonth); S.share.settled[m.ym] = Math.round((m.settled + m.rest) * 100) / 100; save(); return render(); }
+    case 'shareunpaid': delete S.share.settled[ui.shareMonth]; save(); return render();
+    case 'shareall': ui.shareAll = !ui.shareAll; return render();
     case 'subignore': S.subIgnore[el.dataset.key] = true; save(); return render();
     case 'subunignore': delete S.subIgnore[el.dataset.key]; save(); return render();
     case 'ics': return downloadReminder();
@@ -3573,7 +4118,7 @@ app.addEventListener('click', async e => {
       ui.wipeAsk = false;
       await saveChain; S = fresh(); DEK = null; LOCKS = null; dropStored();
       bioOff(); ui.delOffer = null; ui.doneFiles = [];
-      Object.assign(ui, {queue:[], suggest:null, restoreEnv:null, useCode:false, lockErr:'', dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, vcfMsg:'', pickKey:null}); sharedFile = null; return go('welcome');
+      Object.assign(ui, {queue:[], suggest:null, restoreEnv:null, useCode:false, lockErr:'', dashEdit:false, fbNudge:false, bkNudge:false, loanForm:null, planForm:null, planDraft:null, aheadSel:null, shareMonth:null, shareAll:false, vcfMsg:'', pickKey:null}); sharedFile = null; return go('welcome');
   }
 });
 
@@ -3581,6 +4126,7 @@ app.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'file') { await handleFiles([...t.files]); return; }
   if (t.id === 'rcSaved') { $('#rcDone').disabled = !t.checked; return; }
+  if (t.dataset.calc) return calcInput(t, true);
   if (t.id === 'autoLock') { S.autoLock = +t.value; save(); return; }
   if (t.id === 'lfBound') { $('#lfFixedL').style.display = t.value === '1' ? '' : 'none'; if (t.value !== '1') $('#lfFixed').value = ''; return; }
   if (t.id === 'vcf') {   // kontaktfil: läses här, bara matchande namn sparas, själva filen sparas aldrig
@@ -3628,6 +4174,14 @@ app.addEventListener('change', async e => {
     if (k === 'kind' && t.value === 'projekt' && !(ui.planDraft.lines || []).length) ui.planDraft = planDraftFrom({...ui.planDraft, lines: []});
     render(); return $(`[data-pf="${k}"]`)?.focus();
   }
+  if (t.dataset.bufacct !== undefined) { const k = t.dataset.bufacct; if (t.checked) S.buffer.accts[k] = true; else delete S.buffer.accts[k]; save(); render(); return app.querySelector(`[data-bufacct="${CSS.escape(k)}"]`)?.focus(); }
+  if (t.dataset.buf !== undefined) { const k = t.dataset.buf; S.buffer = cleanBuffer({...S.buffer, [k]: k === 'goal' && !t.value.trim() ? 3 : t.value}); save(); render(); return app.querySelector(`[data-buf="${k}"]`)?.focus(); }
+  if (t.dataset.assetpaid !== undefined) {
+    const a = S.assets.find(x => x.id === t.dataset.assetpaid); if (!a) return;
+    a.paid = Math.round(clampNum(t.value, 0, 1e10)); if (!a.paid) delete a.paid; save(); render(); return app.querySelector(`[data-assetpaid="${CSS.escape(t.dataset.assetpaid)}"]`)?.focus();
+  }
+  if (t.id === 'shareMonth') { ui.shareMonth = t.value; return render(); }
+  if (t.dataset.sharef !== undefined || t.dataset.shareacct !== undefined || t.dataset.sharecat !== undefined || t.dataset.sharetx !== undefined) return changeShare(t);
   if (t.id === 'borrowers') { S.borrowers = t.value === '2' ? 2 : 1; save(); return render(); }
   if (t.id === 'loanExtra') { ui.loanExtra = Math.max(0, Math.min(1e6, +t.value || 0)); render(); return $('#loanExtra')?.focus(); }
   if (t.id === 'lfPlan') { const l = $('#lfPayL'); if (l) l.firstChild.textContent = t.value === 'ann' ? 'Betalar per månad, totalt' : 'Amortering per månad'; return; }
@@ -3706,6 +4260,7 @@ app.addEventListener('change', async e => {
     if (!n || RESERVED_NAME.test(n) || (n !== c.name && catByName(n))) { alert('Ogiltigt eller upptaget namn.'); return render(); }
     S.tx.forEach(x => { if (x.cat === c.name) x.cat = n; x.split?.forEach(p => { if (p.cat === c.name) p.cat = n; }); }); S.rules.forEach(r => { if (r.cat === c.name) r.cat = n; });
     for (const k in S.learned) if (S.learned[k] === c.name) S.learned[k] = n;
+    if (S.share && c.name in S.share.cats) { S.share.cats[n] = S.share.cats[c.name]; delete S.share.cats[c.name]; }
     c.name = n; save(); return render();
   }
   if (t.dataset.rmatch !== undefined) { S.rules[+t.dataset.rmatch].match = t.value.trim(); save(); return; }
@@ -3714,6 +4269,7 @@ app.addEventListener('change', async e => {
 
 let qTimer;
 app.addEventListener('input', e => {
+  if (e.target.dataset.calc) return calcInput(e.target);
   if (e.target.id === 'fbText') { ui.fbText = e.target.value; return; }
   if (ui.planDraft && (e.target.dataset.pf || e.target.dataset.pl !== undefined)) {   // utkastet följer fälten; förhandsvisningen räknas om utan att sidan ritas om
     const el = e.target, val = el.type === 'checkbox' ? el.checked : el.value;

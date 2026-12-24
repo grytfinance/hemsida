@@ -6,10 +6,10 @@
 <!-- Sidan hämtar ingenting från andra servrar: inga skript, ingen statistik, inga typsnitt. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Gryt Finance är en budgetapp där allt stannar hos dig. Ingen server, inget konto, ingen bankinloggning.">
+<meta name="description" content="Gryt Finance är en app för hela din privatekonomi: budget, abonnemang, sparmål och lån. Allt stannar hos dig. Ingen server, inget konto, ingen bankinloggning.">
 <link rel="canonical" href="https://grytfinance.se/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 fill=%27%23070d1a%27/%3E%3Cpath d=%27M1 20A11 11 0 0 1 23 20Z%27 fill=%27%234d94f0%27/%3E%3Cpath d=%27M8.5 20A3.5 3.5 0 0 1 15.5 20Z%27 fill=%27%23070d1a%27/%3E%3C/svg%3E">
-<title>Gryt Finance – budgetappen där allt stannar hos dig</title>
+<title>Gryt Finance – privatekonomiappen där allt stannar hos dig</title>
 <style>
 :root{
   color-scheme:dark;
@@ -214,8 +214,8 @@ footer p{margin:10px 0 0}
 <main>
 <div class="hero">
   <div>
-    <h1>Din ekonomi. <em>Bara hos dig.</em></h1>
-    <p class="lead">Gryt är en budgetapp utan server, utan konto och utan bankinloggning. Du läser in en fil från banken, och allt stannar krypterat på din egen dator eller telefon.</p>
+    <h1>Hela din ekonomi. <em>Bara hos dig.</em></h1>
+    <p class="lead">Gryt är en privatekonomiapp utan server, utan konto och utan bankinloggning. Du läser in en fil från banken, och allt stannar krypterat på din egen dator eller telefon.</p>
     <div class="cta">
       <a class="btn primary" href="#hamta">Hämta Gryt</a>
       <a class="btn" href="#kontrollera">Kontrollera själv</a>
@@ -279,7 +279,11 @@ footer p{margin:10px 0 0}
         <li><b>Konton och delade köp</b>Flyttar mellan dina konton räknas inte som utgifter. Ett storköp kan delas på flera kategorier.</li>
         <li><b>Swish med namn</b>Koppla nummer till namn ur dina kontakter. Namnen stannar på enheten.</li>
         <li><b>Liknande hushåll</b>Jämför med referensvärden från Konsumentverket och SCB.</li>
-        <li><b>Lån och förmögenhet</b>Vad räntan kostar, hur skulden minskar och när bindningstiden går ut.</li>
+        <li><b>Lån och förmögenhet</b>Vad räntan kostar, hur skulden minskar och när bindningstiden går ut. Sparande och pension skriver du in själv.</li>
+        <li><b>Året framåt</b>Vilka större räkningar som väntar det närmaste året, och vad som blir kvar varje månad.</li>
+        <li><b>Dela kostnader</b>Vem i hushållet som betalat vad, och vem som ska betala vem.</li>
+        <li><b>Avtal och buffert</b>När försäkringen eller elavtalet går ut, och hur länge bufferten räcker.</li>
+        <li><b>Kalkylator och årsrapport</b>Ränta på ränta, FIRE och ett sammandrag av året att spara eller skriva ut.</li>
         <li><b>Påminnelse</b>En kalenderfil som påminner dig varje månad. Inget skickas.</li>
         <li><b>Lås och säkerhetskopia</b>Låser sig själv efter en stund. Kopian är krypterad och flyttas mellan dator och telefon.</li>
       </ul>
@@ -325,6 +329,7 @@ footer p{margin:10px 0 0}
         <li><b>Koden är inte öppen än.</b> Vi vill öppna den när licensen är bestämd.</li>
         <li><b>Ingen utomstående har granskat appen.</b> Kontrollerna här ovan visar att appen inte når nätet. Vad den gör med datan på enheten får du än så länge lita på oss om.</li>
         <li><b>Gryt är en beta.</b> Vi har bara provat med riktiga filer från Swedbank. Andra banker kan behöva hjälp vid importen.</li>
+        <li><b>Det nyaste finns bara på datorn.</b> Året framåt, Dela kostnader, avtal, buffert, kalkylatorn och årsrapporten kom i 0.1.28. De är provade i Chrome med påhittade siffror och finns inte i telefonapparna än.</li>
         <li><b>iPhone-appen går inte att hämta än.</b> Den är under test och är inte provad på riktiga telefoner hos andra än oss.</li>
         <li><b>Glömmer du både lösenord och återställningskod går datan inte att få tillbaka.</b> Det finns ingen server som kan återställa något.</li>
       </ul>
@@ -336,7 +341,7 @@ footer p{margin:10px 0 0}
       <details name="faq"><summary>Kan jag använda både dator och telefon?</summary><p>Ja, men du flyttar datan själv. Spara en krypterad säkerhetskopia på den ena enheten och läs in den på den andra. Ingenting synkas, eftersom det skulle kräva en server.</p></details>
       <details name="faq"><summary>Vad händer om jag glömmer lösenordet?</summary><p>När du väljer lösenord får du en återställningskod. Med den kommer du in och kan välja ett nytt. Tappar du båda går datan inte att få tillbaka.</p></details>
       <details name="faq"><summary>Varför loggar inte appen in på banken åt mig?</summary><p>För att det kräver att ett företag till får löpande åtkomst till dina konton. Gryt ser bara de filer du själv väljer att öppna.</p></details>
-      <details name="faq"><summary>Vad kostar det?</summary><p>Gryt är gratis under betan, med alla funktioner. Efter betan förblir grunden gratis: import, sortering, budget och mål, abonnemang, sparmål och säkerhetskopia. Lån, förmögenhet, jämförelsen med liknande hushåll och projekt med kalkyl kommer att höra till en betalversion. Den blir ett engångsköp på 149 kr, utan abonnemang, och säljs inte än.</p></details>
+      <details name="faq"><summary>Vad kostar det?</summary><p>Gryt är gratis under betan, med alla funktioner. Efter betan förblir grunden gratis: import, sortering, budget och mål, abonnemang, sparmål, buffert och säkerhetskopia. Året framåt, Dela kostnader, lån, förmögenhet med sparande och pension, avtal, kalkylatorn, årsrapporten, jämförelsen med liknande hushåll och projekt med kalkyl kommer att höra till en betalversion. Den blir ett engångsköp på 149 kr, utan abonnemang, och säljs inte än.</p></details>
     </div>
   </div>
 </section>
@@ -348,8 +353,8 @@ footer p{margin:10px 0 0}
     <div class="card">
       <h3>Dator</h3>
       <p>En enda fil som öppnas i webbläsaren. Ladda ner den, dubbelklicka och välj ett lösenord. Ingen installation. Provad i Chrome, Firefox och Edge på Windows och i Safari på Mac; Linux bör fungera men är inte provat än. I Safari är säkerhetskopian extra viktig: Safari kan rensa sparad data för sidor som inte öppnats på ett tag.</p>
-      <!--HAMTA--><a class="btn primary" href="hamta/Gryt.html" download="Gryt.html">Ladda ner Gryt 0.1.27 beta</a>
-      <div class="sum">Gryt.html · 311 kB · SHA-256:<br>f9d6e4f0cd436f307187ce7b24c7a30e0319a0c1ea8e69f8b23a42caba63078e</div><!--/HAMTA-->
+      <!--HAMTA--><a class="btn primary" href="hamta/Gryt.html" download="Gryt.html">Ladda ner Gryt 0.1.28 beta</a>
+      <div class="sum">Gryt.html · 372 kB · SHA-256:<br>bd64c4d548ef5dfe23b74bcb6fbc5d493f02bc9068ad4367f6c5c569dc839397</div><!--/HAMTA-->
       <p style="font-size:14px">Lägg filen där du vill ha den kvar, till exempel i Dokument. Din data sparas i webbläsaren och hör ihop med platsen där filen ligger, så flytta den inte efteråt. Spara en säkerhetskopia ibland under ”Regler &amp; data”.</p>
       <details><summary>Så uppdaterar du till en ny version</summary><p style="font-size:14px">Spara först en säkerhetskopia. Ladda ner den nya filen och lägg den på samma plats och med samma namn som den gamla, så att den ersätter den. Öppna filen och lås upp som vanligt. Ser du välkomstsidan i stället: välj din säkerhetskopia där.</p></details>
       <details><summary>Så kontrollerar du att filen är orörd</summary><p style="font-size:14px">I Windows: öppna PowerShell och skriv <code>Get-FileHash Gryt.html</code>. På Mac och Linux: <code>shasum -a 256 Gryt.html</code>. Raden ska vara densamma som kontrollsumman här ovan. Stora eller små bokstäver spelar ingen roll.</p></details>
