@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fwxfDifv8olGBrJvP3PRZCloz/I7bJSihK8t9Z8Ncy8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O6Lx/CYxBiYIYUw/Or03yitHhX247XCgYxmsoDy35C0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – privatekonomiapp</title>
@@ -379,7 +379,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.28 beta';
+const VERSION = '0.1.29 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -2833,31 +2833,12 @@ function viewWorth(){
 }
 
 /* ---------- kalkylatorer: ränta på ränta och FIRE ----------
-   Allt räknas här. Historiken ligger i filen och hämtas aldrig. Bara det man fyllt i sparas, krypterat med resten (S.calc).
-   Varje rad är [första året, avkastning med utdelning i procent per år, inflation december till december i procent per år].
-   USA: S&P 500, Aswath Damodaran (NYU Stern), och KPI (CPI-U) från BLS. Sverige: SIXRX enligt Fondbolagens förening och
-   SCB:s KPI (1980=100, decembertalen). Fyll på med ett år i januari. Hela kalenderår, aldrig ett påbörjat. */
-const FIRE_DATA = {
-  us: {name:'USA', long:'S&P 500 med utdelningar, i dollar', max:40, from:1928,
-    ret:[43.81,-8.30,-25.12,-43.84,-8.64,49.98,-1.19,46.74,31.94,-35.34,29.28,-1.10,-10.67,-12.77,19.17,25.06,19.03,35.82,-8.43,5.20,5.70,18.30,
-      30.81,23.68,18.15,-1.21,52.56,32.60,7.44,-10.46,43.72,12.06,0.34,26.64,-8.81,22.61,16.42,12.40,-9.97,23.80,10.81,-8.24,
-      3.56,14.22,18.76,-14.31,-25.90,37.00,23.83,-6.98,6.51,18.52,31.74,-4.70,20.42,22.34,6.15,31.24,18.49,5.81,16.54,31.48,
-      -3.06,30.23,7.49,9.97,1.33,37.20,22.68,33.10,28.34,20.89,-9.03,-11.85,-21.97,28.36,10.74,4.83,15.61,5.48,-36.55,25.94,
-      14.82,2.10,15.89,32.15,13.52,1.38,11.77,21.61,-4.23,31.21,18.02,28.47,-18.04,26.06,24.88,17.78],
-    inf:[-1.2,0.6,-6.4,-9.3,-10.3,0.8,1.5,3.0,1.4,2.9,-2.8,0.0,0.7,9.9,9.0,3.0,2.3,2.2,18.1,8.8,3.0,-2.1,
-      5.9,6.0,0.8,0.7,-0.7,0.4,3.0,2.9,1.8,1.7,1.4,0.7,1.3,1.6,1.0,1.9,3.5,3.0,4.7,6.2,
-      5.6,3.3,3.4,8.7,12.3,6.9,4.9,6.7,9.0,13.3,12.5,8.9,3.8,3.8,3.9,3.8,1.1,4.4,4.4,4.6,
-      6.1,3.1,2.9,2.7,2.7,2.5,3.3,1.7,1.6,2.7,3.4,1.6,2.4,1.9,3.3,3.4,2.5,4.1,0.1,2.7,
-      1.5,3.0,1.7,1.5,0.8,0.7,2.1,2.1,1.9,2.3,1.4,7.0,6.5,3.4,2.9,2.7]},
-  se: {name:'Sverige', long:'Stockholmsbörsen med utdelningar (SIXRX), i kronor', max:20, from:1997,
-    ret:[27.92,13.09,69.76,-10.80,-14.84,-35.90,34.16,20.75,36.32,28.06,-2.60,-39.05,52.51,26.71,-13.51,16.49,27.95,15.81,10.40,9.65,9.47,-4.41,34.97,14.83,39.34,-22.77,19.19,8.55,12.67],
-    kpi:[254.90,259.10,256.20,259.60,262.50,269.50,275.10,278.60,279.40,281.80,286.43,296.32,298.99,301.69,308.73,314.78,314.61,315.04,314.05,314.21,319.68,325.23,331.87,337.68,339.34,352.47,395.96,413.34,416.71,417.96]},
-};
-FIRE_DATA.se.inf = FIRE_DATA.se.ret.map((_, i) => (FIRE_DATA.se.kpi[i + 1] / FIRE_DATA.se.kpi[i] - 1) * 100);
+   Allt räknas här och inget hämtas. Bara det man fyllt i sparas, krypterat med resten (S.calc).
+   FIRE bygger på egna, runda antaganden och slumpade förlopp, inte på börshistorik. */
 // Fält: [förvalt, minst, högst]
 const CALC_FIELDS = {
   ci: {start:[10000, 0, 1e8], monthly:[1000, 0, 1e6], rate:[7, -20, 20], years:[20, 1, 60], infl:[2, 0, 15]},
-  fire: {capital:[5000000, 1000, 1e9], years:[20, 1, 40], draw:[4, 0, 50], cost:[1, 0, 10]},
+  fire: {capital:[5000000, 1000, 1e9], years:[20, 1, 60], ret:[5, 0, 15], vol:[18, 0, 40], draw:[4, 0, 50], cost:[1, 0, 10]},
 };
 const CALC_WHOLE = ['start', 'monthly', 'years', 'capital'];
 const nfPct = new Intl.NumberFormat('sv-SE', {maximumFractionDigits:2}), pc = v => nfPct.format(v) + ' %';
@@ -2870,10 +2851,6 @@ function cleanCalc(c){
       const raw = String(src[k] ?? '').replace(/\s/g, '').replace('−', '-').replace(',', '.');
       const n = raw === '' || !Number.isFinite(+raw) ? def : Math.min(hi, Math.max(lo, +raw));
       out[g][k] = CALC_WHOLE.includes(k) ? Math.round(n) : Math.round(n * 100) / 100;
-    }
-    if (g === 'fire') {
-      out[g].index = Object.hasOwn(FIRE_DATA, src.index) ? src.index : 'us';
-      out[g].years = Math.min(out[g].years, FIRE_DATA[out[g].index].max);
     }
   }
   return out;
@@ -2889,19 +2866,35 @@ function compound(c){
   }
   return rows;
 }
-/* FIRE: varje följd av hela kalenderår i historiken är en period. Uttaget tas i början av året och följer inflationen, så allt räknas
-   i dagens köpkraft. Kapitalet i slutet är start × P − uttag × S, där P är periodens hela tillväxt och S är vad ett uttag på 1 om året
-   hade vuxit till. Därför går högsta uttaget att räkna ut direkt: (P − 1) / S om köpkraften ska vara kvar, P / S om pengarna får ta slut. */
-function firePeriods(f){
-  const d = FIRE_DATA[f.index], g = d.ret.map((r, i) => (1 + r / 100) / (1 + d.inf[i] / 100) * (1 - f.cost / 100)), out = [];
-  for (let i = 0; i + f.years <= g.length; i++) {
-    let P = 1, sum = 0; const w = g.slice(i, i + f.years);
-    for (const x of w) { P *= x; sum = (sum + 1) * x; }
-    out.push({from: d.from + i, to: d.from + i + f.years - 1, w, P, sum, keep: (P - 1) / sum * 100, last: P / sum * 100});
+/* FIRE: Gryt slumpar FIRE_RUNS förlopp. Varje års tillväxt är lognormal, med snittet f.ret över inflationen och standardavvikelsen f.vol,
+   oberoende av åren före. Slumptalen har fast frö och varannan serie är den förras spegelbild, så att samma fält alltid ger samma svar.
+   Uttaget tas i början av året och följer inflationen, så allt räknas i dagens köpkraft. Kapitalet i slutet är start × P − uttag × S,
+   där P är hela tillväxten och S är vad ett uttag på 1 om året hade vuxit till. Därför går högsta uttaget att räkna ut direkt:
+   (P − 1) / S om köpkraften ska vara kvar, P / S om pengarna får ta slut. */
+const FIRE_RUNS = 4000;
+let fireNoise = null;
+function fireRandom(){
+  if (fireNoise) return fireNoise;
+  const Y = CALC_FIELDS.fire.years[2], z = new Float64Array(FIRE_RUNS * Y);
+  let a = 20261224;
+  const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let r = 0; r < FIRE_RUNS; r += 2) for (let y = 0; y < Y; y++) {
+    const n = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+    z[r * Y + y] = n; z[(r + 1) * Y + y] = -n;
+  }
+  return fireNoise = z;
+}
+function fireSims(f){
+  const z = fireRandom(), Y = CALC_FIELDS.fire.years[2], m = 1 + f.ret / 100, s2 = Math.log(1 + (f.vol / 100 / m) ** 2), s = Math.sqrt(s2);
+  const mu = Math.log(m) - s2 / 2 + Math.log(1 - f.cost / 100), out = [];
+  for (let r = 0; r < FIRE_RUNS; r++) {
+    const w = new Array(f.years); let P = 1, sum = 0;
+    for (let y = 0; y < f.years; y++) { const x = Math.exp(mu + s * z[r * Y + y]); w[y] = x; P *= x; sum = (sum + 1) * x; }
+    out.push({w, P, sum, keep: (P - 1) / sum * 100, last: P / sum * 100});
   }
   return out;
 }
-// Högsta uttaget i procent som hade klarat minst andelen share av perioderna
+// Högsta uttaget i procent som klarar minst andelen share av förloppen
 function fireRate(ps, key, share){
   const v = ps.map(p => p[key]).sort((a, b) => b - a);
   return v[Math.ceil(share * v.length - 1e-9) - 1];
@@ -2927,30 +2920,28 @@ function ciOut(c){
 }
 const calcYear = (y, long) => long ? (y ? `Efter ${y} år` : 'Start') : y + ' år';
 function fireOut(f){
-  const d = FIRE_DATA[f.index], ps = firePeriods(f), n = ps.length, lastYear = d.from + d.ret.length - 1;
+  const ps = fireSims(f), n = ps.length;
   const down = v => Math.floor(v * 10 + 1e-9) / 10;   // avrundas nedåt, så att den visade procenten verkligen höll
-  const cell = v => down(v) > 0 ? `<b>${pc(down(v))}</b><br><span class="small muted">${kr(f.capital * down(v) / 100)} per år</span>` : v >= 0 ? '<b>0 %</b><br><span class="small muted">inget uttag</span>' : '<b>Gick inte</b><br><span class="small muted">inte ens utan uttag</span>';
-  const best = down(fireRate(ps, 'keep', 1)), nine = down(fireRate(ps, 'keep', 0.9));
-  const kept = ps.filter(p => fireEnd(p, f.draw) >= 1 - 1e-9).length, lasted = ps.filter(p => fireEnd(p, f.draw) >= -1e-9).length;
-  const order = [...ps].sort((a, b) => fireEnd(a, f.draw) - fireEnd(b, f.draw)), worst = order[0], mid = order[Math.floor((n - 1) / 2)];
-  const labels = Array.from({length: f.years + 1}, (_, i) => i), span = p => p.from === p.to ? `${p.from}` : `${p.from}–${p.to}`;
-  const row = (t, s) => `<tr><td>${t}</td><td class="num">${cell(fireRate(ps, 'keep', s))}</td><td class="num">${cell(fireRate(ps, 'last', s))}</td></tr>`;
-  return `<p class="hero-t" style="margin-top:14px">${best > 0 ? `${pc(best)} om året höll i alla ${n} perioder` : nine > 0 ? `${pc(nine)} om året höll i 9 av 10 perioder` : 'Inget uttag höll i 9 av 10 perioder'}</p>
-    <p class="muted" style="margin-top:0">Då var köpkraften kvar efter ${f.years} år. ${best > 0 ? '' : `Det fanns perioder då börsen tappade köpkraft även utan uttag. `}Gryt har provat alla perioder på ${f.years} år mellan ${d.from} och ${lastYear}.</p>
-    <table class="firetab"><tr><th>Så ofta höll det</th><th class="num">Köpkraften kvar</th><th class="num">Pengarna räckte</th></tr>
-      ${row('Alla perioder', 1)}${row('9 av 10', 0.9)}${row('Hälften', 0.5)}</table>
-    <p class="small muted">"Pengarna räckte" betyder att uttagen gick att göra alla år, men att kapitalet kan vara slut efteråt.</p>
+  const cell = v => down(v) > 0 ? `<b>${pc(down(v))}</b><br><span class="small muted">${kr(f.capital * down(v) / 100)} per år</span>` : v >= 0 ? '<b>0 %</b><br><span class="small muted">inget uttag</span>' : '<b>Går inte</b><br><span class="small muted">inte ens utan uttag</span>';
+  const share = (draw, least) => { const k = ps.filter(p => fireEnd(p, draw) >= least - 1e-9).length; return k === n ? '100 %' : k === 0 ? '0 %' : k / n > 0.99 ? 'över 99 %' : k / n < 0.01 ? 'under 1 %' : Math.round(k / n * 100) + ' %'; };
+  const nine = down(fireRate(ps, 'last', 0.9)), half = down(fireRate(ps, 'keep', 0.5));
+  const order = [...ps].sort((a, b) => fireEnd(a, f.draw) - fireEnd(b, f.draw)), bad = order[Math.floor(n * 0.1)], mid = order[Math.floor(n / 2)];
+  const labels = Array.from({length: f.years + 1}, (_, i) => i);
+  const row = (t, s) => `<tr><td>${t}</td><td class="num">${cell(fireRate(ps, 'last', s))}</td><td class="num">${cell(fireRate(ps, 'keep', s))}</td></tr>`;
+  return `<p class="hero-t" style="margin-top:14px">${pc(nine)} om året räcker i ${f.years} år i 9 av 10 förlopp</p>
+    <p class="muted" style="margin-top:0">Det är ${kr(f.capital * nine / 100)} per år i dagens pengar. ${half > 0 ? `Vill du ha hela köpkraften kvar efteråt klarar ${pc(half)} det i hälften av förloppen.` : 'Med de här antagandena behåller kapitalet inte köpkraften ens i hälften av förloppen.'}</p>
+    <table class="firetab"><tr><th>Så ofta håller det</th><th class="num">Pengarna räcker</th><th class="num">Köpkraften kvar</th></tr>
+      ${row('19 av 20', 0.95)}${row('9 av 10', 0.9)}${row('Hälften', 0.5)}</table>
+    <p class="small muted">"Pengarna räcker" betyder att uttagen går att göra alla år, men att kapitalet kan vara slut efteråt.</p>
     <h3 style="margin-top:18px">Ditt uttag: ${pc(f.draw)}, ${kr(f.capital * f.draw / 100)} per år</h3>
-    <p style="margin:0 0 10px">Köpkraften var kvar i <b>${kept} av ${n}</b> perioder. Pengarna räckte hela tiden i <b>${lasted} av ${n}</b>.</p>
-    <div class="legend" style="flex-wrap:wrap"><span><span class="sw" style="background:var(--s1)"></span>Mittenperioden (${span(mid)})</span><span><span class="sw" style="background:var(--s2)"></span>Sämsta perioden (${span(worst)}, streckad)</span></div>
-    ${lineSvg(labels, [{name:'Mitten', cls:'l1', vals:firePath(mid, f.capital, f.draw)}, {name:'Sämsta', cls:'l2', vals:firePath(worst, f.capital, f.draw)}],
-      `Kapitalet i dagens köpkraft under ${f.years} år med ${pc(f.draw)} uttag, i mittenperioden och den sämsta perioden`, calcYear)}
+    <p style="margin:0 0 10px">Pengarna räcker hela tiden i <b>${share(f.draw, 0)}</b> av förloppen. Köpkraften är kvar i <b>${share(f.draw, 1)}</b>.</p>
+    <div class="legend" style="flex-wrap:wrap"><span><span class="sw" style="background:var(--s1)"></span>Ett förlopp i mitten</span><span><span class="sw" style="background:var(--s2)"></span>Ett dåligt förlopp (streckad), 1 av 10 går sämre</span></div>
+    ${lineSvg(labels, [{name:'I mitten', cls:'l1', vals:firePath(mid, f.capital, f.draw)}, {name:'Dåligt', cls:'l2', vals:firePath(bad, f.capital, f.draw)}],
+      `Kapitalet i dagens köpkraft under ${f.years} år med ${pc(f.draw)} uttag, i ett förlopp i mitten och ett dåligt förlopp`, calcYear)}
     <p class="small muted">Kapitalet i dagens köpkraft efter uttag.</p>
-    ${n < 30 ? `<p class="notice small">Bara ${n} ${n === 1 ? 'period' : 'perioder'} att jämföra med, och de överlappar varandra. Svaret är osäkert.${f.index === 'se' ? ' USA har längre historik.' : ''}</p>` : ''}
-    <details><summary>Visa alla perioder</summary><div class="matrix-wrap"><table class="matrix"><tr><th>Period</th><th class="num">Högsta uttag, köpkraften kvar</th><th class="num">Högsta uttag, pengarna räckte</th><th class="num">Kvar med ${pc(f.draw)}</th></tr>
-      ${ps.map(p => `<tr><td>${span(p)}</td><td class="num">${p.keep < 0 ? 'gick inte' : pc(down(p.keep))}</td><td class="num">${pc(down(p.last))}</td><td class="num">${krM(Math.max(0, fireEnd(p, f.draw)) * f.capital)}</td></tr>`).join('')}</table></div></details>`;
+    <details><summary>Jämför olika uttag</summary><div class="matrix-wrap"><table class="matrix"><tr><th>Uttag</th><th class="num">Per år</th><th class="num">Pengarna räcker</th><th class="num">Köpkraften kvar</th></tr>
+      ${[2, 3, 4, 5, 6, 7, 8].map(d => `<tr><td>${pc(d)}</td><td class="num">${kr(f.capital * d / 100)}</td><td class="num">${share(d, 0)}</td><td class="num">${share(d, 1)}</td></tr>`).join('')}</table></div></details>`;
 }
-const fireYearsLabel = f => `Antal år (högst ${FIRE_DATA[f.index].max})`;
 function viewCalc(){
   S.calc = cleanCalc(S.calc);
   const {ci, fire} = S.calc, val = v => String(v).replace('.', ',');
@@ -2961,14 +2952,13 @@ function viewCalc(){
     <div id="ciOut">${ciOut(ci)}</div>
     <p class="small muted">Räknar med samma avkastning varje år. Börsen svänger, så verkligheten blir ojämnare. Avgifter och skatt är inte avdragna; dra av dem från avkastningen om du vill ha med dem.</p></section>
   <section class="card"><h2>FIRE: leva på kapitalet</h2>${paidNote()}
-    <p class="muted small" style="margin:0">Hur många procent kan du ta ut varje år utan att kapitalet tappar i köpkraft? Gryt räknar på hur det hade gått under verkliga börsår. Uttaget bestäms av startkapitalet och höjs sedan med inflationen.</p>
+    <p class="muted small" style="margin:0">Hur många procent kan du ta ut varje år utan att pengarna tar slut? Gryt slumpar fram ${nf0.format(FIRE_RUNS)} tänkbara börsförlopp och räknar hur ofta pengarna räcker. Uttaget bestäms av startkapitalet och höjs sedan med inflationen.</p>
     <div class="pwform calcform">${field('fire', 'capital', 'Kapital, kronor')}
-      <label>Börs<select data-calc="fire.index">${Object.entries(FIRE_DATA).map(([k, d]) => `<option value="${k}" ${fire.index === k ? 'selected' : ''}>${d.name}, ${d.from}–${d.from + d.ret.length - 1}</option>`).join('')}</select></label>
-      ${field('fire', 'years', `<span id="fireYearsL">${fireYearsLabel(fire)}</span>`)}${field('fire', 'draw', 'Uttag att prova, procent per år')}${field('fire', 'cost', 'Avgifter och skatt, procent per år')}</div>
+      ${field('fire', 'years', 'Antal år (högst 60)')}${field('fire', 'ret', 'Avkastning över inflationen, procent per år')}${field('fire', 'vol', 'Svängningar, procentenheter')}${field('fire', 'draw', 'Uttag att prova, procent per år')}${field('fire', 'cost', 'Avgifter och skatt, procent per år')}</div>
     <div id="fireOut">${fireOut(fire)}</div>
-    <p class="small muted">Allt är placerat i aktier hela tiden och uttaget tas i början av varje år. Skatten på ISK och fondens avgift räknas som en fast procent av kapitalet varje år. USA: S&amp;P 500 med utdelningar i dollar och amerikansk inflation, så växelkursen är inte med. Sverige: Stockholmsbörsen med utdelningar (SIXRX) och svensk inflation.
-      Källor: Aswath Damodaran vid NYU Stern, BLS, Fondbolagens förening och SCB. Siffrorna ligger i Gryt och hämtas aldrig från nätet.</p></section>
-  <p class="small muted">Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning. Historisk avkastning är ingen garanti för framtiden.</p>`;
+    <p class="small muted"><b>Antaganden, inte historik.</b> De förvalda 5 procenten i snitt över inflationen och svängningarna på 18 är Gryts egna, runda antaganden. Byt dem om du tror något annat. Med 18 hamnar ungefär två år av tre inom 18 procentenheter från snittet. Varje år slumpas för sig, så långa kriser och återhämtningar kan bli både kortare och längre i verkligheten. Slumpen är densamma varje gång, så svaret ändras bara när du ändrar ett fält.</p>
+    <p class="small muted">Uttaget tas i början av varje år. Skatten på ISK och fondens avgift räknas som en fast procent av kapitalet varje år. Allt räknas ut i Gryt och inget hämtas från nätet.</p></section>
+  <p class="small muted">Gryt är ett hjälpmedel för överblick, inte ekonomisk rådgivning. En simulering visar vad antagandena leder till, inte vad som kommer att hända.</p>`;
 }
 // Resultatet räknas om medan man skriver, utan att fälten ritas om. done = fältet är färdigt: värdet rättas till gränserna och sparas.
 function calcInput(el, done){
@@ -2978,9 +2968,8 @@ function calcInput(el, done){
   if (!done && !String(el.value).trim()) return;   // tomt fält mitt i skrivandet: vänta
   const c = cleanCalc({...S.calc, [g]: raw});
   $(g === 'ci' ? '#ciOut' : '#fireOut').innerHTML = g === 'ci' ? ciOut(c.ci) : fireOut(c.fire);
-  if (g === 'fire') $('#fireYearsL').textContent = fireYearsLabel(c.fire);
   if (!done) return;
-  document.querySelectorAll('[data-calc]').forEach(x => { const [xg, xk] = x.dataset.calc.split('.'); if (xg === g && xk !== 'index') x.value = String(c[g][xk]).replace('.', ','); });
+  document.querySelectorAll('[data-calc]').forEach(x => { const [xg, xk] = x.dataset.calc.split('.'); if (xg === g) x.value = String(c[g][xk]).replace('.', ','); });
   S.calc = c; save();
 }
 
