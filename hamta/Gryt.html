@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Säkerhet: sidan får inte hämta eller skicka något över nätet. Inga externa skript, inga anrop.
      script-src är en kontrollsumma av skriptet nedan: bara exakt det får köras. Kör Verktyg\csp-hash.ps1 efter varje ändring i skriptet. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O6Lx/CYxBiYIYUw/Or03yitHhX247XCgYxmsoDy35C0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SGzmY2BNN+ZXaKHPua/kOdX1cW33maVk++rkRCheg54='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gryt Finance – privatekonomiapp</title>
@@ -379,7 +379,7 @@ for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConn
   try { Object.defineProperty(window, k, {value: undefined, writable: false, configurable: false}); } catch(e) {}
 
 const KEY = 'minbudget.v1';
-const VERSION = '0.1.29 beta';
+const VERSION = '0.1.30 beta';
 /* Adress som feedback kan mejlas till. Tom = bara "Kopiera" visas. Mejlet skickas aldrig av appen,
    utan öppnas i testarens eget e-postprogram där hen själv ser allt innan hen trycker skicka. */
 const FEEDBACK_EMAIL = 'Gryt.Project@proton.me';
@@ -571,7 +571,8 @@ const RULES_V1 = [
 ].map(([match,cat]) => ({match, cat}));
 
 /* ---------- lagring ---------- */
-function fresh(){ return {v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], plans:[], future:[], share:null, buffer:null, deals:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}; }
+// Går genom ensure() som all annan data, så att en ny installation har samma fält som en upplåst.
+function fresh(){ return ensure({v:1, tx:[], nextId:1, categories:structuredClone(DEFAULT_CATS), rules:[], rulesV:2, learned:{}, swishNames:{}, subIgnore:{}, loans:[], assets:[], plans:[], future:[], share:null, buffer:null, deals:[], balances:{}, household:null, savingsGoal:0, importLog:[], errors:[]}); }
 function ensure(s){
   if (!Array.isArray(s.categories)) s.categories = structuredClone(DEFAULT_CATS);
   if (!Array.isArray(s.rules)) s.rules = [];
