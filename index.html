@@ -34,12 +34,13 @@ header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
   background:rgba(7,13,26,.82);box-shadow:0 0 0 100vmax rgba(7,13,26,.82);clip-path:inset(0 -100vmax);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.wordmark{font-size:22px;font-weight:700;letter-spacing:3px}
+.brand svg{flex:none}
+.wordmark{line-height:1.1;font-size:22px;font-weight:700;letter-spacing:3px}
 .wordmark small{font-size:13px;font-weight:400;letter-spacing:1px;color:var(--ink2)}
 header.top nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
 header.top nav a{color:var(--ink2);text-decoration:none}
 header.top nav a:hover{color:var(--ink)}
-header.top .btn{padding:7px 16px;font-size:15px}
+header.top .btn{flex:none;white-space:nowrap;padding:7px 16px;font-size:15px}
 
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:36px 0 40px}
 .hero h1{font-size:clamp(38px,6vw,62px);line-height:1.04;margin:0 0 16px;letter-spacing:-.5px;text-wrap:balance}
@@ -87,7 +88,8 @@ h2{font-size:clamp(26px,3.6vw,34px);line-height:1.15;margin:0 0 8px;text-wrap:ba
 .split h3{font-size:20px;margin:0 0 12px}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;list-style:none;margin:0;padding:0}
 .feat li{padding:11px 0 11px 22px;border-top:1px solid var(--border);position:relative;font-size:15.5px;color:var(--ink2)}
-.feat li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+/* Punkten är ett tecken, så att den följer med när telefonen förstorar texten */
+.feat b::before{content:"•";position:absolute;left:2px;color:var(--accent)}
 .feat b{display:block;font-family:var(--f-display);font-size:17px;color:var(--ink)}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .shots img{width:100%;height:auto;border-radius:16px;border:1px solid var(--border)}
@@ -127,9 +129,13 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px}
 footer p{margin:10px 0 0}
 
 @media (max-width:820px){
-  .hero{grid-template-columns:1fr;padding:24px 0 32px;gap:28px}
-  .nope,.steps,.split,.check,.get,.duo,.feat{grid-template-columns:1fr}
-  #t-dator:checked~.pane.dator,#t-android:checked~.pane.android{grid-template-columns:1fr}
+  .hero{padding:24px 0 32px;gap:28px}
+  /* Stor text i telefonen: långa ord avstavas, och rutorna får aldrig bli bredare än skärmen */
+  body{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 5 5}
+  h1,.wordmark,.btn,code,.sum,footer a{-webkit-hyphens:manual;hyphens:manual}
+  .hero,.nope,.steps,.split,.check,.get,.duo,.feat,.phones{grid-template-columns:minmax(0,1fr)}
+  #t-dator:checked~.pane.dator,#t-android:checked~.pane.android{grid-template-columns:minmax(0,1fr)}
+  footer a{min-width:0;overflow-wrap:anywhere}
   .nope li{border-left:0;border-top:1px solid var(--border)}
   .nope li:first-child{border-top:0}
   .shots{max-width:340px;margin:0 auto}
@@ -138,6 +144,28 @@ footer p{margin:10px 0 0}
   section{padding-bottom:36px}
   section::before{margin-bottom:32px}
 }
+@media (max-width:380px){
+  .wrap{padding:0 20px}
+  .hero h1{font-size:9.6vw}
+  header.top{gap:12px}
+}
+/* Så smal blir vyn när webbläsaren zoomar in hela sidan */
+@media (max-width:300px){
+  .wrap{padding:0 14px}
+  .brand{gap:7px}
+  .wordmark{font-size:18px;letter-spacing:2px}
+  .wordmark small{font-size:12px}
+  header.top .btn{padding:6px 11px}
+  .btn{padding:11px 14px}
+  h2{font-size:23px}
+  .lead{font-size:17px}
+  .card,.honest{padding:16px 14px}
+  .nope li{padding:14px 12px 14px 42px}
+  .nope li::before{left:12px;top:17px}
+  .steps li{padding:14px 12px 14px 44px}
+  .steps li::before{left:12px}
+}
+@media (max-width:200px){.wordmark small{display:none} header.top{gap:6px} .brand svg{width:22px} header.top .btn{padding:6px 8px}}
 
 /* Rörelse. Allt är CSS, och den som har bett systemet om mindre rörelse får en stilla sida. */
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
